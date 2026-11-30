@@ -1,0 +1,212 @@
+        -:    0:Source:C:/Users/24/SecondProgramm/Laba/k2/lab3/cpp/src/app.cpp
+        -:    0:Graph:C:\Users\24\SecondProgramm\Laba\k2\lab3\cpp\coverage_obj/app.gcno
+        -:    0:Data:C:\Users\24\SecondProgramm\Laba\k2\lab3\cpp\coverage_obj/app.gcda
+        -:    0:Runs:1
+        -:    1:#include "app.h"
+        -:    2:
+        -:    3:#include <exception>
+        -:    4:#include <functional>
+        -:    5:#include <iostream>
+        -:    6:#include <string>
+        -:    7:#include <vector>
+        -:    8:
+        -:    9:#include "array.h"
+        -:   10:#include "avl_tree.h"
+        -:   11:#include "doubly_list.h"
+        -:   12:#include "forward_list.h"
+        -:   13:#include "hash_table.h"
+        -:   14:#include "queue.h"
+        -:   15:#include "stack.h"
+        -:   16:
+        -:   17:namespace app {
+        -:   18:namespace {
+        -:   19:
+        -:   20:// Печатает подменю и читает номер пункта; 0 — назад, -1 — ввод не число или конец входа.
+       79:   21:int menu(std::istream& in, std::ostream& out, const std::string& title,
+        -:   22:         const std::vector<std::string>& items) {
+       79:   23:    out << "\n--- " << title << " ---\n";
+      472:   24:    for (std::size_t i = 0; i < items.size(); ++i) {
+      393:   25:        out << (i + 1) << ". " << items[i] << '\n';
+        -:   26:    }
+       79:   27:    out << "0. Назад\nВыбор: ";
+       79:   28:    std::string line;
+       79:   29:    if (!std::getline(in, line)) {
+        1:   30:        return 0;
+        -:   31:    }
+        -:   32:    try {
+       78:   33:        return std::stoi(line);
+        1:   34:    } catch (const std::exception&) {
+        1:   35:        return -1;
+        1:   36:    }
+       79:   37:}
+        -:   38:
+       37:   39:std::string ask(std::istream& in, std::ostream& out, const std::string& prompt) {
+       37:   40:    out << prompt;
+       37:   41:    std::string line;
+       37:   42:    std::getline(in, line);
+       37:   43:    return line;
+    =====:   44:}
+        -:   45:
+        -:   46:// Общий цикл подменю: действие выполняется, ошибки печатаются, а не роняют программу.
+       79:   47:void loop(std::istream& in, std::ostream& out, const std::string& title,
+        -:   48:          const std::vector<std::string>& items, const std::function<void(int)>& action) {
+        -:   49:    for (;;) {
+       79:   50:        const int choice = menu(in, out, title, items);
+       79:   51:        if (choice == 0) {
+       29:   52:            return;
+        -:   53:        }
+        -:   54:        try {
+       50:   55:            if (choice < 1 || choice > static_cast<int>(items.size())) {
+        2:   56:                out << "Неверный пункт\n";
+        -:   57:            } else {
+       48:   58:                action(choice);
+        -:   59:            }
+        6:   60:        } catch (const std::exception& e) {
+        6:   61:            out << "Ошибка: " << e.what() << '\n';
+        6:   62:        }
+       50:   63:    }
+        -:   64:}
+        -:   65:
+        -:   66:const std::vector<std::string> kFileOps = {"Сохранить в файл", "Загрузить из файла"};
+        -:   67:
+        6:   68:void runArray(std::istream& in, std::ostream& out) {
+        6:   69:    Array a;
+       24:   70:    loop(in, out, "Array",
+        -:   71:         {"Добавить в конец", "Вывести", "Сохранить в файл", "Загрузить из файла"},
+       12:   72:         [&](int c) {
+        8:   73:             if (c == 1) a.push_back(ask(in, out, "Введите строку: "));
+        5:   74:             else if (c == 2) out << a.toString() << '\n';
+        5:   75:             else if (c == 3) a.save(ask(in, out, "Имя файла: "));
+        7:   76:             else a.load(ask(in, out, "Имя файла: "));
+        5:   77:         });
+        6:   78:}
+        -:   79:
+        4:   80:void runForwardList(std::istream& in, std::ostream& out) {
+        4:   81:    ForwardList l;
+       16:   82:    loop(in, out, "ForwardList",
+        -:   83:         {"Добавить в конец", "Добавить в начало", "Вывести", "Найти", "Сохранить в файл",
+        -:   84:          "Загрузить из файла"},
+        8:   85:         [&](int c) {
+       12:   86:             if (c == 1) l.push_back(ask(in, out, "Введите строку: "));
+        8:   87:             else if (c == 2) l.push_front(ask(in, out, "Введите строку: "));
+        5:   88:             else if (c == 3) out << l.toString() << '\n';
+       5*:   89:             else if (c == 4) out << (l.find(ask(in, out, "Что найти: ")) ? "найдено\n" : "нет\n");
+        4:   90:             else if (c == 5) l.save(ask(in, out, "Имя файла: "));
+        3:   91:             else l.load(ask(in, out, "Имя файла: "));
+        8:   92:         });
+        4:   93:}
+        -:   94:
+        3:   95:void runDoublyList(std::istream& in, std::ostream& out) {
+        3:   96:    DoublyList l;
+       12:   97:    loop(in, out, "DoublyList",
+        -:   98:         {"Добавить в конец", "Добавить в начало", "Вывести", "Сохранить в файл",
+        -:   99:          "Загрузить из файла"},
+        6:  100:         [&](int c) {
+       11:  101:             if (c == 1) l.push_back(ask(in, out, "Введите строку: "));
+        7:  102:             else if (c == 2) l.push_front(ask(in, out, "Введите строку: "));
+        4:  103:             else if (c == 3) out << l.toString() << '\n';
+        4:  104:             else if (c == 4) l.save(ask(in, out, "Имя файла: "));
+        3:  105:             else l.load(ask(in, out, "Имя файла: "));
+        7:  106:         });
+        3:  107:}
+        -:  108:
+        4:  109:void runStack(std::istream& in, std::ostream& out) {
+        4:  110:    Stack s(4);
+       16:  111:    loop(in, out, "Stack (ёмкость 4)",
+        -:  112:         {"Положить (push)", "Снять (pop)", "Вывести", "Сохранить в файл", "Загрузить из файла"},
+        8:  113:         [&](int c) {
+        8:  114:             if (c == 1) s.push(ask(in, out, "Введите строку: "));
+       5*:  115:             else if (c == 2) out << "Снято: " << s.pop() << '\n';
+        4:  116:             else if (c == 3) out << s.toString() << '\n';
+        5:  117:             else if (c == 4) s.save(ask(in, out, "Имя файла: "));
+        7:  118:             else s.load(ask(in, out, "Имя файла: "));
+        4:  119:         });
+        4:  120:}
+        -:  121:
+        3:  122:void runQueue(std::istream& in, std::ostream& out) {
+        3:  123:    Queue q(4);
+       12:  124:    loop(in, out, "Queue (ёмкость 4)",
+        -:  125:         {"Добавить (push)", "Извлечь (pop)", "Вывести", "Сохранить в файл", "Загрузить из файла"},
+        6:  126:         [&](int c) {
+       10:  127:             if (c == 1) q.push(ask(in, out, "Введите строку: "));
+       4*:  128:             else if (c == 2) out << "Извлечено: " << q.pop() << '\n';
+        4:  129:             else if (c == 3) out << q.toString() << '\n';
+        4:  130:             else if (c == 4) q.save(ask(in, out, "Имя файла: "));
+        3:  131:             else q.load(ask(in, out, "Имя файла: "));
+        6:  132:         });
+        3:  133:}
+        -:  134:
+        4:  135:void runHashTable(std::istream& in, std::ostream& out) {
+        4:  136:    HashTable h(8);
+       16:  137:    loop(in, out, "HashTable",
+        -:  138:         {"Вставить (ключ, значение)", "Получить по ключу", "Вывести", "Сохранить в файл",
+        -:  139:          "Загрузить из файла"},
+        8:  140:         [&](int c) {
+        7:  141:             if (c == 1) {
+        2:  142:                 const std::string key = ask(in, out, "Ключ: ");
+        4:  143:                 h.insert(key, ask(in, out, "Значение: "));
+        7:  144:             } else if (c == 2) {
+        3:  145:                 out << h.get(ask(in, out, "Ключ: ")) << '\n';
+        4:  146:             } else if (c == 3) out << h.toString() << '\n';
+        5:  147:             else if (c == 4) h.save(ask(in, out, "Имя файла: "));
+        7:  148:             else h.load(ask(in, out, "Имя файла: "));
+        6:  149:         });
+        4:  150:}
+        -:  151:
+        5:  152:void runAVLTree(std::istream& in, std::ostream& out) {
+        5:  153:    AVLTree t;
+       20:  154:    loop(in, out, "AVLTree",
+        -:  155:         {"Вставить число", "Проверить наличие", "Вывести", "Сохранить в файл",
+        -:  156:          "Загрузить из файла"},
+       10:  157:         [&](int c) {
+       15:  158:             if (c == 1) t.insert(std::stoi(ask(in, out, "Число: ")));
+       5*:  159:             else if (c == 2) out << (t.contains(std::stoi(ask(in, out, "Число: "))) ? "есть\n" : "нет\n");
+        5:  160:             else if (c == 3) out << t.toString() << '\n';
+        5:  161:             else if (c == 4) t.save(ask(in, out, "Имя файла: "));
+        7:  162:             else t.load(ask(in, out, "Имя файла: "));
+        6:  163:         });
+        5:  164:}
+        -:  165:
+        -:  166:}  // namespace
+        -:  167:
+       31:  168:int run(std::istream& in, std::ostream& out) {
+        -:  169:    using Runner = void (*)(std::istream&, std::ostream&);
+        -:  170:    const std::vector<std::pair<std::string, Runner>> structures = {
+        -:  171:        {"Работа с Массивом (Array)", runArray},
+        -:  172:        {"Работа с Односвязным списком (ForwardList)", runForwardList},
+        -:  173:        {"Работа с Двусвязным списком (DoublyList)", runDoublyList},
+        -:  174:        {"Работа со Стеком (Stack)", runStack},
+        -:  175:        {"Работа с Очередью (Queue)", runQueue},
+        -:  176:        {"Работа с Хеш-таблицей (HashTable)", runHashTable},
+        -:  177:        {"Работа с АВЛ-деревом (AVLTree)", runAVLTree},
+      279:  178:    };
+       31:  179:    out << "=== Лабораторная работа №3. ООП и структуры данных ===\n";
+      248:  180:    for (std::size_t i = 0; i < structures.size(); ++i) {
+      217:  181:        out << (i + 1) << ". " << structures[i].first << '\n';
+        -:  182:    }
+       31:  183:    out << "0. Выход\n";
+        -:  184:    for (;;) {
+       62:  185:        out << "Выберите структуру: ";
+       62:  186:        std::string line;
+       62:  187:        if (!std::getline(in, line)) {
+        2:  188:            return 0;
+        -:  189:        }
+       60:  190:        int choice = -1;
+        -:  191:        try {
+       60:  192:            choice = std::stoi(line);
+        1:  193:        } catch (const std::exception&) {
+        1:  194:            choice = -1;
+        1:  195:        }
+       60:  196:        if (choice == 0) {
+       29:  197:            out << "Выход из программы.\n";
+       29:  198:            return 0;
+        -:  199:        }
+       31:  200:        if (choice < 1 || choice > static_cast<int>(structures.size())) {
+        2:  201:            out << "Неверный пункт\n";
+        2:  202:            continue;
+        -:  203:        }
+       29:  204:        structures[static_cast<std::size_t>(choice - 1)].second(in, out);
+       93:  205:    }
+       62:  206:}
+        -:  207:
+        -:  208:}  // namespace app

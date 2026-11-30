@@ -1,0 +1,78 @@
+        -:    0:Source:C:/Users/24/SecondProgramm/Laba/k2/lab3/cpp/src/array.cpp
+        -:    0:Graph:C:\Users\24\SecondProgramm\Laba\k2\lab3\cpp\coverage_obj/array.gcno
+        -:    0:Data:C:\Users\24\SecondProgramm\Laba\k2\lab3\cpp\coverage_obj/array.gcda
+        -:    0:Runs:1
+        -:    1:#include "array.h"
+        -:    2:
+        -:    3:#include <stdexcept>
+        -:    4:#include <utility>
+        -:    5:
+        -:    6:#include "text_io.h"
+        -:    7:
+       10:    8:Array::Array(std::size_t cap)
+      47*:    9:    : data_(new std::string[cap == 0 ? 1 : cap]), sz_(0), capacity_(cap == 0 ? 1 : cap) {}
+        -:   10:
+        2:   11:Array::Array(const Array& other)
+       8*:   12:    : data_(new std::string[other.capacity_]), sz_(other.sz_), capacity_(other.capacity_) {
+        7:   13:    for (std::size_t i = 0; i < sz_; ++i) {
+        5:   14:        data_[i] = other.data_[i];
+        -:   15:    }
+        2:   16:}
+        -:   17:
+        2:   18:Array& Array::operator=(const Array& other) {
+        2:   19:    if (this != &other) {
+        1:   20:        Array copy(other);
+        1:   21:        std::swap(data_, copy.data_);
+        1:   22:        std::swap(sz_, copy.sz_);
+        1:   23:        std::swap(capacity_, copy.capacity_);
+        1:   24:    }
+        2:   25:    return *this;
+        -:   26:}
+        -:   27:
+       58:   28:Array::~Array() { delete[] data_; }
+        -:   29:
+        9:   30:void Array::push_back(const std::string& value) {
+        9:   31:    textio::validateValue(value);
+        8:   32:    if (sz_ == capacity_) {
+        2:   33:        grow(capacity_ * 2);
+        -:   34:    }
+        8:   35:    data_[sz_++] = value;
+        8:   36:}
+        -:   37:
+        2:   38:const std::string& Array::at(std::size_t index) const {
+        2:   39:    if (index >= sz_) {
+        1:   40:        throw std::out_of_range("Array index out of range");
+        -:   41:    }
+        1:   42:    return data_[index];
+        -:   43:}
+        -:   44:
+        2:   45:void Array::grow(std::size_t newCap) {
+       8*:   46:    auto* fresh = new std::string[newCap];
+        5:   47:    for (std::size_t i = 0; i < sz_; ++i) {
+        6:   48:        fresh[i] = std::move(data_[i]);
+        -:   49:    }
+        5:   50:    delete[] data_;
+        2:   51:    data_ = fresh;
+        2:   52:    capacity_ = newCap;
+        2:   53:}
+        -:   54:
+        2:   55:std::vector<std::string> Array::items() const {
+        4:   56:    return std::vector<std::string>(data_, data_ + sz_);
+        -:   57:}
+        -:   58:
+        5:   59:std::string Array::toString() const {
+        5:   60:    std::string out = "[";
+       13:   61:    for (std::size_t i = 0; i < sz_; ++i) {
+        8:   62:        out += (i ? ", " : "") + data_[i];
+        -:   63:    }
+       10:   64:    return out + "]";
+        5:   65:}
+        -:   66:
+        2:   67:void Array::save(const std::string& filename) const { textio::saveLines(filename, items()); }
+        -:   68:
+        4:   69:void Array::load(const std::string& filename) {
+        4:   70:    sz_ = 0;
+        8:   71:    for (const auto& line : textio::loadLines(filename)) {
+        2:   72:        push_back(line);
+        -:   73:    }
+        2:   74:}

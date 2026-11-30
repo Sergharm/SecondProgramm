@@ -1,0 +1,39 @@
+        -:    0:Source:C:/Users/24/SecondProgramm/Laba/k2/lab3/cpp/src/queue.h
+        -:    0:Graph:C:\Users\24\SecondProgramm\Laba\k2\lab3\cpp\coverage_obj/queue.gcno
+        -:    0:Data:C:\Users\24\SecondProgramm\Laba\k2\lab3\cpp\coverage_obj/queue.gcda
+        -:    0:Runs:1
+        -:    1:#pragma once
+        -:    2:#include <cstddef>
+        -:    3:#include <string>
+        -:    4:#include <vector>
+        -:    5:
+        -:    6:// Очередь фиксированной ёмкости на связном списке.
+        -:    7:class Queue {
+        -:    8:public:
+        -:    9:    explicit Queue(std::size_t cap = 16) : cap_(cap) {}
+        -:   10:    Queue(const Queue&) = delete;
+        -:   11:    Queue& operator=(const Queue&) = delete;
+        -:   12:    ~Queue();
+        -:   13:
+        -:   14:    void push(const std::string& value);  // std::overflow_error при переполнении
+        -:   15:    std::string pop();                    // std::underflow_error, если пуста
+        -:   16:    const std::string& front() const;     // std::underflow_error, если пуста
+        5:   17:    bool empty() const { return sz_ == 0; }
+        -:   18:    std::size_t size() const { return sz_; }
+        -:   19:    std::size_t capacity() const { return cap_; }
+        -:   20:
+        -:   21:    std::vector<std::string> items() const;  // от головы к хвосту
+        -:   22:    std::string toString() const;
+        -:   23:    void save(const std::string& filename) const;
+        -:   24:    void load(const std::string& filename);
+        -:   25:
+        -:   26:private:
+        -:   27:    struct Node {
+        -:   28:        std::string value;
+        -:   29:        Node* next;
+        -:   30:    };
+        -:   31:    Node* head_ = nullptr;
+        -:   32:    Node* tail_ = nullptr;
+        -:   33:    std::size_t sz_ = 0;
+        -:   34:    std::size_t cap_;
+        -:   35:};

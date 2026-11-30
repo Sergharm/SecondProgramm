@@ -1,0 +1,72 @@
+        -:    0:Source:C:/Users/24/SecondProgramm/Laba/k2/lab3/cpp/src/doubly_list.cpp
+        -:    0:Graph:C:\Users\24\SecondProgramm\Laba\k2\lab3\cpp\coverage_obj/doubly_list.gcno
+        -:    0:Data:C:\Users\24\SecondProgramm\Laba\k2\lab3\cpp\coverage_obj/doubly_list.gcda
+        -:    0:Runs:1
+        -:    1:#include "doubly_list.h"
+        -:    2:
+        -:    3:#include "text_io.h"
+        -:    4:
+        5:    5:DoublyList::~DoublyList() { clear(); }
+        -:    6:
+        9:    7:void DoublyList::push_back(const std::string& value) {
+        9:    8:    textio::validateValue(value);
+       8*:    9:    auto* node = new Node{value, tail_, nullptr};
+        8:   10:    if (tail_) {
+        3:   11:        tail_->next = node;
+        -:   12:    } else {
+        5:   13:        head_ = node;
+        -:   14:    }
+        8:   15:    tail_ = node;
+        8:   16:    ++sz_;
+        8:   17:}
+        -:   18:
+        2:   19:void DoublyList::push_front(const std::string& value) {
+        2:   20:    textio::validateValue(value);
+       2*:   21:    auto* node = new Node{value, nullptr, head_};
+        2:   22:    if (head_) {
+        2:   23:        head_->prev = node;
+        -:   24:    } else {
+    #####:   25:        tail_ = node;
+        -:   26:    }
+        2:   27:    head_ = node;
+        2:   28:    ++sz_;
+        2:   29:}
+        -:   30:
+        7:   31:void DoublyList::clear() {
+       17:   32:    while (head_) {
+       10:   33:        Node* next = head_->next;
+       10:   34:        delete head_;
+       10:   35:        head_ = next;
+        -:   36:    }
+        7:   37:    tail_ = nullptr;
+        7:   38:    sz_ = 0;
+        7:   39:}
+        -:   40:
+        3:   41:std::vector<std::string> DoublyList::items() const {
+        3:   42:    std::vector<std::string> out;
+        3:   43:    out.reserve(sz_);
+       10:   44:    for (const Node* cur = head_; cur; cur = cur->next) {
+        7:   45:        out.push_back(cur->value);
+        -:   46:    }
+        3:   47:    return out;
+    =====:   48:}
+        -:   49:
+        4:   50:std::string DoublyList::toString() const {
+        4:   51:    std::string out = "List: ";
+        4:   52:    if (!head_) {
+        2:   53:        return out + "empty";
+        -:   54:    }
+        7:   55:    for (const Node* cur = head_; cur; cur = cur->next) {
+        5:   56:        out += cur->value + " <-> ";
+        -:   57:    }
+        2:   58:    return out + "nullptr";
+        4:   59:}
+        -:   60:
+        2:   61:void DoublyList::save(const std::string& filename) const { textio::saveLines(filename, items()); }
+        -:   62:
+        2:   63:void DoublyList::load(const std::string& filename) {
+        2:   64:    clear();
+        8:   65:    for (const auto& line : textio::loadLines(filename)) {
+        4:   66:        push_back(line);
+        -:   67:    }
+        2:   68:}

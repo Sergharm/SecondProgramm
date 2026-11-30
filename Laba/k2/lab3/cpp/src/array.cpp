@@ -1,0 +1,74 @@
+#include "array.h"
+
+#include <stdexcept>
+#include <utility>
+
+#include "text_io.h"
+
+Array::Array(std::size_t cap)
+    : data_(new std::string[cap == 0 ? 1 : cap]), sz_(0), capacity_(cap == 0 ? 1 : cap) {}
+
+Array::Array(const Array& other)
+    : data_(new std::string[other.capacity_]), sz_(other.sz_), capacity_(other.capacity_) {
+    for (std::size_t i = 0; i < sz_; ++i) {
+        data_[i] = other.data_[i];
+    }
+}
+
+Array& Array::operator=(const Array& other) {
+    if (this != &other) {
+        Array copy(other);
+        std::swap(data_, copy.data_);
+        std::swap(sz_, copy.sz_);
+        std::swap(capacity_, copy.capacity_);
+    }
+    return *this;
+}
+
+Array::~Array() { delete[] data_; }
+
+void Array::push_back(const std::string& value) {
+    textio::validateValue(value);
+    if (sz_ == capacity_) {
+        grow(capacity_ * 2);
+    }
+    data_[sz_++] = value;
+}
+
+const std::string& Array::at(std::size_t index) const {
+    if (index >= sz_) {
+        throw std::out_of_range("Array index out of range");
+    }
+    return data_[index];
+}
+
+void Array::grow(std::size_t newCap) {
+    auto* fresh = new std::string[newCap];
+    for (std::size_t i = 0; i < sz_; ++i) {
+        fresh[i] = std::move(data_[i]);
+    }
+    delete[] data_;
+    data_ = fresh;
+    capacity_ = newCap;
+}
+
+std::vector<std::string> Array::items() const {
+    return std::vector<std::string>(data_, data_ + sz_);
+}
+
+std::string Array::toString() const {
+    std::string out = "[";
+    for (std::size_t i = 0; i < sz_; ++i) {
+        out += (i ? ", " : "") + data_[i];
+    }
+    return out + "]";
+}
+
+void Array::save(const std::string& filename) const { textio::saveLines(filename, items()); }
+
+void Array::load(const std::string& filename) {
+    sz_ = 0;
+    for (const auto& line : textio::loadLines(filename)) {
+        push_back(line);
+    }
+}
