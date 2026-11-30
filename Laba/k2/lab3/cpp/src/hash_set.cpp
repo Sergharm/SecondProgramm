@@ -23,6 +23,34 @@ std::vector<std::string> HashSet::items() const {
     return records;
 }
 
+HashSet HashSet::union_with(const HashSet& other) const {
+    HashSet result = *this;
+    for (const auto& value : other.items()) {
+        result.insert(value);
+    }
+    return result;
+}
+
+HashSet HashSet::intersection(const HashSet& other) const {
+    HashSet result;
+    for (const auto& value : items()) {
+        if (other.contains(value)) {
+            result.insert(value);
+        }
+    }
+    return result;
+}
+
+HashSet HashSet::difference(const HashSet& other) const {
+    HashSet result;
+    for (const auto& value : items()) {
+        if (!other.contains(value)) {
+            result.insert(value);
+        }
+    }
+    return result;
+}
+
 void HashSet::save(const std::string& filename) const { storage::save(filename, items(), 'S'); }
 
 void HashSet::load(const std::string& filename) {

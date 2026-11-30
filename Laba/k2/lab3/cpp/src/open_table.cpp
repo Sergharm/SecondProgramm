@@ -81,6 +81,8 @@ std::string OpenTable::get(const std::string& key) const {
     return slots_[position].value;
 }
 
+bool OpenTable::contains(const std::string& key) const { return find(key).second; }
+
 bool OpenTable::remove(const std::string& key) {
     const auto [position, found] = find(key);
     if (found) {

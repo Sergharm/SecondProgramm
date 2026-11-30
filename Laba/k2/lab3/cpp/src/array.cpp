@@ -1,5 +1,6 @@
 #include "array.h"
 
+#include <algorithm>
 #include <stdexcept>
 #include <utility>
 
@@ -29,18 +30,44 @@ Array& Array::operator=(const Array& other) {
 Array::~Array() { delete[] data_; }
 
 void Array::push_back(const std::string& value) {
+    insert(sz_, value);
+}
+
+void Array::insert(std::size_t index, const std::string& value) {
+    if (index > sz_) {
+        throw std::out_of_range("Array index out of range");
+    }
     textio::validateValue(value);
+    std::string inserted = value;
     if (sz_ == capacity_) {
         grow(capacity_ * 2);
     }
-    data_[sz_++] = value;
+    std::move_backward(data_ + index, data_ + sz_, data_ + sz_ + 1);
+    data_[index] = std::move(inserted);
+    ++sz_;
 }
 
-const std::string& Array::at(std::size_t index) const {
+void Array::check_index(std::size_t index) const {
     if (index >= sz_) {
         throw std::out_of_range("Array index out of range");
     }
+}
+
+const std::string& Array::at(std::size_t index) const {
+    check_index(index);
     return data_[index];
+}
+
+void Array::set(std::size_t index, const std::string& value) {
+    check_index(index);
+    textio::validateValue(value);
+    data_[index] = value;
+}
+
+void Array::remove_at(std::size_t index) {
+    check_index(index);
+    std::move(data_ + index + 1, data_ + sz_, data_ + index);
+    data_[--sz_].clear();
 }
 
 void Array::grow(std::size_t newCap) {

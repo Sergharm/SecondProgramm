@@ -35,6 +35,37 @@ func (s *HashSet) Items() []string {
 	return items
 }
 
+// Union возвращает объединение двух множеств.
+func (s *HashSet) Union(other *HashSet) *HashSet {
+	result := NewSet()
+	for _, set := range []*HashSet{s, other} {
+		for _, value := range set.Items() {
+			_ = result.Insert(value) // значение уже прошло проверку при вставке в set
+		}
+	}
+	return result
+}
+
+// Intersection возвращает элементы, входящие в оба множества.
+func (s *HashSet) Intersection(other *HashSet) *HashSet {
+	return s.selectItems(other.Contains)
+}
+
+// Difference возвращает элементы s, отсутствующие в other.
+func (s *HashSet) Difference(other *HashSet) *HashSet {
+	return s.selectItems(func(value string) bool { return !other.Contains(value) })
+}
+
+func (s *HashSet) selectItems(keep func(string) bool) *HashSet {
+	result := NewSet()
+	for _, value := range s.Items() {
+		if keep(value) {
+			_ = result.Insert(value) // значение уже прошло проверку при вставке в s
+		}
+	}
+	return result
+}
+
 // Save записывает элементы множества.
 func (s *HashSet) Save(filename string) error { return textio.Save(filename, "set", s.Items()) }
 

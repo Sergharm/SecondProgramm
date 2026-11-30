@@ -112,6 +112,12 @@ func (t *OpenTable) Get(key string) (string, error) {
 	return t.slots[position].value, nil
 }
 
+// Contains проверяет наличие ключа.
+func (t *OpenTable) Contains(key string) bool {
+	_, found := t.find(key)
+	return found
+}
+
 // Remove удаляет ключ, сохраняя цепочку проб.
 func (t *OpenTable) Remove(key string) bool {
 	position, found := t.find(key)

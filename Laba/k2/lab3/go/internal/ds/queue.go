@@ -50,6 +50,14 @@ func (q *Queue) Pop() (string, error) {
 	return v, nil
 }
 
+// Front читает голову очереди. Для пустой очереди возвращает ErrEmpty.
+func (q *Queue) Front() (string, error) {
+	if q.head == nil {
+		return "", ErrEmpty
+	}
+	return q.head.value, nil
+}
+
 // Size — число элементов.
 func (q *Queue) Size() int { return q.size }
 

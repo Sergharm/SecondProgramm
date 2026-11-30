@@ -41,6 +41,14 @@ func (s *Stack) Pop() (string, error) {
 	return v, nil
 }
 
+// Top читает вершину стека. Для пустого стека возвращает ErrEmpty.
+func (s *Stack) Top() (string, error) {
+	if s.head == nil {
+		return "", ErrEmpty
+	}
+	return s.head.value, nil
+}
+
 // Size — число элементов.
 func (s *Stack) Size() int { return s.size }
 

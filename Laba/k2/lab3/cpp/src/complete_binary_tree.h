@@ -11,6 +11,8 @@ public:
 
     void insert(int key);
     bool contains(int key) const;
+    // Плотный массив ключей представляет дерево без пропусков слева направо.
+    bool is_complete() const { return true; }
     std::size_t size() const { return keys_.size(); }
     std::vector<int> keys(Order order = Order::Level) const;
     std::string toString(Order order = Order::Level) const;
