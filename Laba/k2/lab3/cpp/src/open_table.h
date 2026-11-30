@@ -10,6 +10,7 @@ public:
     explicit OpenTable(bool doubleHashing, std::size_t capacity = 16);
     void insert(const std::string& key, const std::string& value);
     std::string get(const std::string& key) const;
+    bool contains(const std::string& key) const;
     bool remove(const std::string& key);
     std::size_t size() const { return size_; }
     std::size_t capacity() const { return slots_.size(); }

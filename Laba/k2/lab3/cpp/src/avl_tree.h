@@ -13,6 +13,8 @@ public:
 
     void insert(int key);
     bool contains(int key) const;
+    bool remove(int key);
+    bool is_balanced() const;
     std::size_t size() const { return sz_; }
     int height() const { return getHeight(root_); }
     bool empty() const { return sz_ == 0; }
@@ -38,6 +40,8 @@ private:
     static Node* rotateLeft(Node* x);
     static Node* balance(Node* node);
     static Node* insertNode(Node* node, int key, bool& inserted);
+    static Node* removeNode(Node* node, int key, bool& removed);
+    static int checkedHeight(const Node* node);
     static void destroy(Node* node);
     static void collect(const Node* node, std::vector<int>& out);
 

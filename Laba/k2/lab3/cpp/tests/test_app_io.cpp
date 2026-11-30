@@ -67,7 +67,7 @@ TEST_CASE("app: загрузка отсутствующего файла соо�
 }
 
 TEST_CASE("app: неверный пункт подменю и конец ввода", "[app][io]") {
-    REQUIRE(runSession("1\n9\n0\n0\n").find("Неверный пункт") != std::string::npos);
+    REQUIRE(runSession("1\n99\n0\n0\n").find("Неверный пункт") != std::string::npos);
     REQUIRE(runSession("1\n").find("Array") != std::string::npos);  // конец ввода в подменю
     REQUIRE(runSession("").find("Лабораторная работа") != std::string::npos);  // конец ввода в главном меню
 }

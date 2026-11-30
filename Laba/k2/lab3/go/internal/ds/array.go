@@ -2,6 +2,7 @@ package ds
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"oop-lab3/internal/textio"
@@ -30,6 +31,39 @@ func (a *Array) At(i int) (string, error) {
 		return "", ErrIndex
 	}
 	return a.data[i], nil
+}
+
+// Insert вставляет значение по индексу. Индекс Size() добавляет в конец.
+func (a *Array) Insert(i int, value string) error {
+	if i < 0 || i > len(a.data) {
+		return ErrIndex
+	}
+	if err := textio.ValidateValue(value); err != nil {
+		return err
+	}
+	a.data = slices.Insert(a.data, i, value)
+	return nil
+}
+
+// Set заменяет значение по индексу.
+func (a *Array) Set(i int, value string) error {
+	if i < 0 || i >= len(a.data) {
+		return ErrIndex
+	}
+	if err := textio.ValidateValue(value); err != nil {
+		return err
+	}
+	a.data[i] = value
+	return nil
+}
+
+// RemoveAt удаляет элемент по индексу.
+func (a *Array) RemoveAt(i int) error {
+	if i < 0 || i >= len(a.data) {
+		return ErrIndex
+	}
+	a.data = slices.Delete(a.data, i, i+1)
+	return nil
 }
 
 // Size — число элементов.

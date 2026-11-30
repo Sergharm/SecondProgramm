@@ -12,6 +12,9 @@ public:
     ~Array();
 
     void push_back(const std::string& value);
+    void insert(std::size_t index, const std::string& value);  // допускает index == size()
+    void set(std::size_t index, const std::string& value);
+    void remove_at(std::size_t index);
     const std::string& at(std::size_t index) const;  // std::out_of_range
     std::size_t size() const { return sz_; }
     std::size_t capacity() const { return capacity_; }
@@ -22,6 +25,7 @@ public:
     void load(const std::string& filename);
 
 private:
+    void check_index(std::size_t index) const;
     void grow(std::size_t newCap);
 
     std::string* data_;

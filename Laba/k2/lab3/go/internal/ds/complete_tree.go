@@ -30,6 +30,9 @@ func (t *CompleteBinaryTree) Insert(key int) { t.keys = append(t.keys, key) }
 // Contains проверяет наличие ключа.
 func (t *CompleteBinaryTree) Contains(key int) bool { return slices.Contains(t.keys, key) }
 
+// IsComplete сообщает, что в плотном массиве ключей отсутствуют пропуски.
+func (t *CompleteBinaryTree) IsComplete() bool { return true }
+
 // Size возвращает количество узлов.
 func (t *CompleteBinaryTree) Size() int { return len(t.keys) }
 

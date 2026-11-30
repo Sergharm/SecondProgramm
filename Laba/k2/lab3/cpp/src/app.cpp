@@ -1,8 +1,12 @@
 #include "app.h"
 
+#include <algorithm>
+#include <array>
+#include <charconv>
 #include <exception>
 #include <functional>
 #include <iostream>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -46,6 +50,25 @@ std::string ask(std::istream& in, std::ostream& out, const std::string& prompt) 
     return line;
 }
 
+std::size_t askIndex(std::istream& in, std::ostream& out) {
+    const auto text = ask(in, out, "Индекс (с нуля): ");
+    std::size_t index = 0;
+    const auto end = text.data() + text.size();
+    const auto parsed = std::from_chars(text.data(), end, index);
+    if (parsed.ec != std::errc{} || parsed.ptr != end) {
+        throw std::invalid_argument("нужен неотрицательный целый индекс");
+    }
+    return index;
+}
+
+void showResult(std::ostream& out, bool success, const char* message) {
+    out << (success ? message : "нет") << '\n';
+}
+
+void showValue(std::ostream& out, const char* label, const std::string& value) {
+    out << label << ": " << value << '\n';
+}
+
 // Общий цикл подменю: действие выполняется, ошибки печатаются, а не роняют программу.
 void loop(std::istream& in, std::ostream& out, const std::string& title,
           const std::vector<std::string>& items, const std::function<void(int)>& action) {
@@ -67,69 +90,120 @@ void loop(std::istream& in, std::ostream& out, const std::string& title,
 }
 
 void runArray(std::istream& in, std::ostream& out) {
-    Array a;
+    Array array;
     loop(in, out, "Array",
-         {"Добавить в конец", "Вывести", "Сохранить в файл", "Загрузить из файла"},
-         [&](int c) {
-             if (c == 1) a.push_back(ask(in, out, "Введите строку: "));
-             else if (c == 2) out << a.toString() << '\n';
-             else if (c == 3) a.save(ask(in, out, "Имя файла: "));
-             else a.load(ask(in, out, "Имя файла: "));
+         {"Добавить в конец", "Вывести", "Сохранить в файл", "Загрузить из файла",
+          "Вставить по индексу", "Прочитать по индексу", "Заменить по индексу",
+          "Удалить по индексу", "Показать длину"},
+         [&](int choice) {
+             switch (choice) {
+             case 1: array.push_back(ask(in, out, "Введите строку: ")); break;
+             case 2: out << array.toString() << '\n'; break;
+             case 3: array.save(ask(in, out, "Имя файла: ")); break;
+             case 4: array.load(ask(in, out, "Имя файла: ")); break;
+             case 5:
+             case 7: {
+                 const auto index = askIndex(in, out);
+                 const auto value = ask(in, out, "Введите строку: ");
+                 if (choice == 5) array.insert(index, value);
+                 else array.set(index, value);
+                 break;
+             }
+             case 6: showValue(out, "Значение", array.at(askIndex(in, out))); break;
+             case 8: array.remove_at(askIndex(in, out)); break;
+             case 9: out << "Длина: " << array.size() << '\n'; break;
+             }
          });
+}
+
+template <typename List>
+void runList(std::istream& in, std::ostream& out, const char* title, bool searchBeforeFile) {
+    List list;
+    std::vector<std::string> items = {
+        "Добавить в конец", "Добавить в начало", "Вывести", "Найти индекс по значению",
+        "Сохранить в файл", "Загрузить из файла", "Вставить перед значением",
+        "Вставить после значения", "Удалить голову", "Удалить хвост", "Удалить перед значением",
+        "Удалить после значения", "Удалить по значению", "Прочитать голову", "Прочитать хвост",
+        "Прочитать по индексу", "Показать длину",
+    };
+    if (!searchBeforeFile) {
+        // У двусвязного списка сохранение и загрузка уже занимают пункты 4 и 5.
+        std::rotate(items.begin() + 3, items.begin() + 4, items.begin() + 6);
+    }
+    loop(in, out, title, items, [&](int choice) {
+        if (!searchBeforeFile && choice >= 4 && choice <= 6) {
+            constexpr int order[] = {5, 6, 4};
+            choice = order[choice - 4];
+        }
+        switch (choice) {
+        case 1: list.push_back(ask(in, out, "Введите строку: ")); break;
+        case 2: list.push_front(ask(in, out, "Введите строку: ")); break;
+        case 3: out << list.toString() << '\n'; break;
+        case 4: {
+            const auto index = list.index_of(ask(in, out, "Что найти: "));
+            if (index) out << "найдено, индекс: " << *index << '\n';
+            else out << "нет\n";
+            break;
+        }
+        case 5: list.save(ask(in, out, "Имя файла: ")); break;
+        case 6: list.load(ask(in, out, "Имя файла: ")); break;
+        case 7:
+        case 8: {
+            const auto target = ask(in, out, "Значение-ориентир: ");
+            const auto value = ask(in, out, "Введите строку: ");
+            const bool inserted = choice == 7 ? list.insert_before(target, value)
+                                               : list.insert_after(target, value);
+            showResult(out, inserted, "Добавлено");
+            break;
+        }
+        case 9: showValue(out, "Удалено", list.pop_front()); break;
+        case 10: showValue(out, "Удалено", list.pop_back()); break;
+        case 11: showResult(out, list.remove_before(ask(in, out, "Значение-ориентир: ")), "Удалено"); break;
+        case 12: showResult(out, list.remove_after(ask(in, out, "Значение-ориентир: ")), "Удалено"); break;
+        case 13: showResult(out, list.remove(ask(in, out, "Что удалить: ")), "Удалено"); break;
+        case 14: showValue(out, "Голова", list.front()); break;
+        case 15: showValue(out, "Хвост", list.back()); break;
+        case 16: showValue(out, "Значение", list.at(askIndex(in, out))); break;
+        case 17: out << "Длина: " << list.size() << '\n'; break;
+        }
+    });
 }
 
 void runForwardList(std::istream& in, std::ostream& out) {
-    ForwardList l;
-    loop(in, out, "ForwardList",
-         {"Добавить в конец", "Добавить в начало", "Вывести", "Найти", "Сохранить в файл",
-          "Загрузить из файла"},
-         [&](int c) {
-             if (c == 1) l.push_back(ask(in, out, "Введите строку: "));
-             else if (c == 2) l.push_front(ask(in, out, "Введите строку: "));
-             else if (c == 3) out << l.toString() << '\n';
-             else if (c == 4) out << (l.find(ask(in, out, "Что найти: ")) ? "найдено\n" : "нет\n");
-             else if (c == 5) l.save(ask(in, out, "Имя файла: "));
-             else l.load(ask(in, out, "Имя файла: "));
-         });
+    runList<ForwardList>(in, out, "ForwardList", true);
 }
 
 void runDoublyList(std::istream& in, std::ostream& out) {
-    DoublyList l;
-    loop(in, out, "DoublyList",
-         {"Добавить в конец", "Добавить в начало", "Вывести", "Сохранить в файл",
-          "Загрузить из файла"},
-         [&](int c) {
-             if (c == 1) l.push_back(ask(in, out, "Введите строку: "));
-             else if (c == 2) l.push_front(ask(in, out, "Введите строку: "));
-             else if (c == 3) out << l.toString() << '\n';
-             else if (c == 4) l.save(ask(in, out, "Имя файла: "));
-             else l.load(ask(in, out, "Имя файла: "));
-         });
+    runList<DoublyList>(in, out, "DoublyList", false);
 }
 
 void runStack(std::istream& in, std::ostream& out) {
     Stack s(4);
     loop(in, out, "Stack (ёмкость 4)",
-         {"Положить (push)", "Снять (pop)", "Вывести", "Сохранить в файл", "Загрузить из файла"},
+         {"Положить (push)", "Снять (pop)", "Вывести", "Сохранить в файл", "Загрузить из файла",
+          "Посмотреть вершину"},
          [&](int c) {
              if (c == 1) s.push(ask(in, out, "Введите строку: "));
-             else if (c == 2) out << "Снято: " << s.pop() << '\n';
+             else if (c == 2) showValue(out, "Снято", s.pop());
              else if (c == 3) out << s.toString() << '\n';
              else if (c == 4) s.save(ask(in, out, "Имя файла: "));
-             else s.load(ask(in, out, "Имя файла: "));
+             else if (c == 5) s.load(ask(in, out, "Имя файла: "));
+             else showValue(out, "Вершина", s.top());
          });
 }
 
 void runQueue(std::istream& in, std::ostream& out) {
     Queue q(4);
     loop(in, out, "Queue (ёмкость 4)",
-         {"Добавить (push)", "Извлечь (pop)", "Вывести", "Сохранить в файл", "Загрузить из файла"},
+         {"Добавить (push)", "Извлечь (pop)", "Вывести", "Сохранить в файл", "Загрузить из файла",
+          "Посмотреть первый элемент"},
          [&](int c) {
              if (c == 1) q.push(ask(in, out, "Введите строку: "));
-             else if (c == 2) out << "Извлечено: " << q.pop() << '\n';
+             else if (c == 2) showValue(out, "Извлечено", q.pop());
              else if (c == 3) out << q.toString() << '\n';
              else if (c == 4) q.save(ask(in, out, "Имя файла: "));
-             else q.load(ask(in, out, "Имя файла: "));
+             else if (c == 5) q.load(ask(in, out, "Имя файла: "));
+             else showValue(out, "Первый элемент", q.front());
          });
 }
 
@@ -137,7 +211,7 @@ void runHashTable(std::istream& in, std::ostream& out) {
     HashTable h(8);
     loop(in, out, "HashTable",
          {"Вставить (ключ, значение)", "Получить по ключу", "Вывести", "Сохранить в файл",
-          "Загрузить из файла"},
+          "Загрузить из файла", "Удалить ключ", "Проверить наличие ключа", "Показать число записей"},
          [&](int c) {
              if (c == 1) {
                  const std::string key = ask(in, out, "Ключ: ");
@@ -146,7 +220,10 @@ void runHashTable(std::istream& in, std::ostream& out) {
                  out << h.get(ask(in, out, "Ключ: ")) << '\n';
              } else if (c == 3) out << h.toString() << '\n';
              else if (c == 4) h.save(ask(in, out, "Имя файла: "));
-             else h.load(ask(in, out, "Имя файла: "));
+             else if (c == 5) h.load(ask(in, out, "Имя файла: "));
+             else if (c == 6) showResult(out, h.remove(ask(in, out, "Ключ: ")), "Удалено");
+             else if (c == 7) showResult(out, h.contains(ask(in, out, "Ключ: ")), "есть");
+             else out << "Записей: " << h.size() << '\n';
          });
 }
 
@@ -154,13 +231,16 @@ void runAVLTree(std::istream& in, std::ostream& out) {
     AVLTree t;
     loop(in, out, "AVLTree",
          {"Вставить число", "Проверить наличие", "Вывести", "Сохранить в файл",
-          "Загрузить из файла"},
+          "Загрузить из файла", "Удалить ключ", "Проверить баланс", "Показать высоту"},
          [&](int c) {
              if (c == 1) t.insert(std::stoi(ask(in, out, "Число: ")));
              else if (c == 2) out << (t.contains(std::stoi(ask(in, out, "Число: "))) ? "есть\n" : "нет\n");
              else if (c == 3) out << t.toString() << '\n';
              else if (c == 4) t.save(ask(in, out, "Имя файла: "));
-             else t.load(ask(in, out, "Имя файла: "));
+             else if (c == 5) t.load(ask(in, out, "Имя файла: "));
+             else if (c == 6) showResult(out, t.remove(std::stoi(ask(in, out, "Число: "))), "Удалено");
+             else if (c == 7) showResult(out, t.is_balanced(), "Дерево сбалансировано");
+             else out << "Высота: " << t.height() << '\n';
          });
 }
 
@@ -169,7 +249,8 @@ void runCompleteTree(std::istream& in, std::ostream& out) {
     CompleteBinaryTree tree;
     loop(in, out, "CompleteBinaryTree",
          {"Вставить число", "Проверить наличие", "Обход по уровням", "Сохранить в файл",
-          "Загрузить из файла", "Обход in-order", "Обход pre-order", "Обход post-order"},
+          "Загрузить из файла", "Обход in-order", "Обход pre-order", "Обход post-order",
+          "Проверить полноту дерева"},
          [&](int choice) {
              switch (choice) {
              case 1: tree.insert(std::stoi(ask(in, out, "Число: "))); break;
@@ -182,6 +263,7 @@ void runCompleteTree(std::istream& in, std::ostream& out) {
              case 6: out << tree.toString(Order::In) << '\n'; break;
              case 7: out << tree.toString(Order::Pre) << '\n'; break;
              case 8: out << tree.toString(Order::Post) << '\n'; break;
+             case 9: showResult(out, tree.is_complete(), "Дерево полное"); break;
              }
          });
 }
@@ -195,7 +277,9 @@ void showRecords(std::ostream& out, const std::vector<std::string>& records) {
 void runHashSet(std::istream& in, std::ostream& out) {
     HashSet set;
     loop(in, out, "HashSet",
-         {"Добавить", "Проверить наличие", "Удалить", "Вывести", "Сохранить в файл", "Загрузить из файла"},
+         {"Добавить", "Проверить наличие", "Удалить", "Вывести", "Сохранить в файл", "Загрузить из файла",
+          "Объединение с другим множеством", "Пересечение с другим множеством",
+          "Разность с другим множеством (A − B)", "Показать число элементов"},
          [&](int choice) {
              switch (choice) {
              case 1: set.insert(ask(in, out, "Элемент: ")); break;
@@ -204,6 +288,21 @@ void runHashSet(std::istream& in, std::ostream& out) {
              case 4: showRecords(out, set.items()); break;
              case 5: set.save(ask(in, out, "Имя файла: ")); break;
              case 6: set.load(ask(in, out, "Имя файла: ")); break;
+             case 7:
+             case 8:
+             case 9: {
+                 constexpr std::array operations = {&HashSet::union_with, &HashSet::intersection,
+                                                    &HashSet::difference};
+                 HashSet other;
+                 other.load(ask(in, out, "Файл второго множества: "));
+                 const auto result = (set.*operations[static_cast<std::size_t>(choice - 7)])(other);
+                 out << "Элементов в результате: " << result.size() << '\n';
+                 showRecords(out, result.items());
+                 const auto destination = ask(in, out, "Файл результата (Enter — пропустить): ");
+                 if (!destination.empty()) result.save(destination);
+                 break;
+             }
+             case 10: out << "Элементов: " << set.size() << '\n'; break;
              }
          });
 }
@@ -211,7 +310,8 @@ void runHashSet(std::istream& in, std::ostream& out) {
 void runOpenTable(std::istream& in, std::ostream& out, bool doubleHashing) {
     OpenTable table(doubleHashing);
     loop(in, out, doubleHashing ? "OpenTable (двойное хеширование)" : "OpenTable (линейное пробирование)",
-         {"Вставить пару", "Найти значение", "Удалить ключ", "Вывести", "Сохранить в файл", "Загрузить из файла"},
+         {"Вставить пару", "Найти значение", "Удалить ключ", "Вывести", "Сохранить в файл", "Загрузить из файла",
+          "Проверить наличие ключа", "Показать число записей"},
          [&](int choice) {
              switch (choice) {
              case 1: {
@@ -224,6 +324,8 @@ void runOpenTable(std::istream& in, std::ostream& out, bool doubleHashing) {
              case 4: showRecords(out, table.items()); break;
              case 5: table.save(ask(in, out, "Имя файла: ")); break;
              case 6: table.load(ask(in, out, "Имя файла: ")); break;
+             case 7: showResult(out, table.contains(ask(in, out, "Ключ: ")), "есть"); break;
+             case 8: out << "Записей: " << table.size() << '\n'; break;
              }
          });
 }

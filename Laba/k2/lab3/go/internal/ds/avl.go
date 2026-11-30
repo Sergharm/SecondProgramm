@@ -113,6 +113,63 @@ func (t *AVLTree) Contains(key int) bool {
 	return false
 }
 
+func removeNode(n *avlNode, key int, removed *bool) *avlNode {
+	if n == nil {
+		return nil
+	}
+	switch {
+	case key < n.key:
+		n.left = removeNode(n.left, key, removed)
+	case key > n.key:
+		n.right = removeNode(n.right, key, removed)
+	default:
+		*removed = true
+		if n.left == nil {
+			return n.right
+		}
+		if n.right == nil {
+			return n.left
+		}
+		successor := n.right
+		for successor.left != nil {
+			successor = successor.left
+		}
+		n.key = successor.key
+		n.right = removeNode(n.right, n.key, removed)
+	}
+	updateHeight(n)
+	return rebalance(n)
+}
+
+// Remove удаляет ключ и восстанавливает баланс дерева.
+func (t *AVLTree) Remove(key int) bool {
+	removed := false
+	t.root = removeNode(t.root, key, &removed)
+	if removed {
+		t.size--
+	}
+	return removed
+}
+
+func checkedHeight(node *avlNode) int {
+	if node == nil {
+		return 0
+	}
+	left := checkedHeight(node.left)
+	right := checkedHeight(node.right)
+	if left < 0 || right < 0 || left > right+1 || right > left+1 {
+		return -1
+	}
+	height := 1 + max(left, right)
+	if height != node.height {
+		return -1
+	}
+	return height
+}
+
+// IsBalanced проверяет высоты узлов и АВЛ-условие.
+func (t *AVLTree) IsBalanced() bool { return checkedHeight(t.root) >= 0 }
+
 // Height — высота дерева.
 func (t *AVLTree) Height() int { return nodeHeight(t.root) }
 

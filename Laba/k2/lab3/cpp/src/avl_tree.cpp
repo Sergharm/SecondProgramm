@@ -103,6 +103,56 @@ bool AVLTree::contains(int key) const {
     return false;
 }
 
+AVLTree::Node* AVLTree::removeNode(Node* node, int key, bool& removed) {
+    if (!node) {
+        return nullptr;
+    }
+    if (key < node->key) {
+        node->left = removeNode(node->left, key, removed);
+    } else if (key > node->key) {
+        node->right = removeNode(node->right, key, removed);
+    } else {
+        removed = true;
+        if (!node->left || !node->right) {
+            Node* child = node->left ? node->left : node->right;
+            delete node;
+            return child;
+        }
+        const Node* successor = node->right;
+        while (successor->left) {
+            successor = successor->left;
+        }
+        node->key = successor->key;
+        node->right = removeNode(node->right, node->key, removed);
+    }
+    updateHeight(node);
+    return balance(node);
+}
+
+bool AVLTree::remove(int key) {
+    bool removed = false;
+    root_ = removeNode(root_, key, removed);
+    if (removed) {
+        --sz_;
+    }
+    return removed;
+}
+
+int AVLTree::checkedHeight(const Node* node) {
+    if (!node) {
+        return 0;
+    }
+    const int left = checkedHeight(node->left);
+    const int right = checkedHeight(node->right);
+    if (left < 0 || right < 0 || left > right + 1 || right > left + 1) {
+        return -1;
+    }
+    const int expected = 1 + std::max(left, right);
+    return node->height == expected ? expected : -1;
+}
+
+bool AVLTree::is_balanced() const { return checkedHeight(root_) >= 0; }
+
 void AVLTree::collect(const Node* node, std::vector<int>& out) {
     if (!node) {
         return;
