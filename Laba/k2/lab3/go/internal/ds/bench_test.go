@@ -59,3 +59,12 @@ func BenchmarkAVLInsert(b *testing.B) {
 		}
 	}
 }
+
+func BenchmarkCompleteTreeInsert(b *testing.B) {
+	for i := 0; i < b.N; i++ {
+		var tree CompleteBinaryTree
+		for j := 0; j < benchN; j++ {
+			tree.Insert(j)
+		}
+	}
+}

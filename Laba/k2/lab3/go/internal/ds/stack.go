@@ -62,22 +62,23 @@ func (s *Stack) String() string {
 }
 
 // Save записывает стек от вершины ко дну.
-func (s *Stack) Save(filename string) error { return textio.SaveLines(filename, s.Items()) }
+func (s *Stack) Save(filename string) error { return textio.Save(filename, "stack", s.Items()) }
 
 // Load читает файл; первая строка — вершина.
 func (s *Stack) Load(filename string) error {
-	lines, err := textio.LoadLines(filename)
+	lines, err := textio.Load(filename, "stack")
 	if err != nil {
 		return fmt.Errorf("load stack: %w", err)
 	}
 	if len(lines) > s.capacity {
 		return ErrFull
 	}
-	s.head, s.size = nil, 0
+	loaded := Stack{capacity: s.capacity}
 	for i := len(lines) - 1; i >= 0; i-- {
-		if err := s.Push(lines[i]); err != nil {
+		if err := loaded.Push(lines[i]); err != nil {
 			return err
 		}
 	}
+	*s = loaded
 	return nil
 }

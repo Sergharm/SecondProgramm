@@ -42,19 +42,20 @@ func (a *Array) Items() []string { return append([]string(nil), a.data...) }
 func (a *Array) String() string { return "[" + strings.Join(a.data, ", ") + "]" }
 
 // Save записывает массив в файл.
-func (a *Array) Save(filename string) error { return textio.SaveLines(filename, a.data) }
+func (a *Array) Save(filename string) error { return textio.Save(filename, "array", a.data) }
 
 // Load заменяет содержимое массива данными из файла.
 func (a *Array) Load(filename string) error {
-	lines, err := textio.LoadLines(filename)
+	lines, err := textio.Load(filename, "array")
 	if err != nil {
 		return fmt.Errorf("load array: %w", err)
 	}
-	a.data = nil
+	loaded := Array{}
 	for _, line := range lines {
-		if err := a.PushBack(line); err != nil {
+		if err := loaded.PushBack(line); err != nil {
 			return err
 		}
 	}
+	a.data = loaded.data
 	return nil
 }

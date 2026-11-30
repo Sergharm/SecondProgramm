@@ -1,20 +1,10 @@
-#include <clocale>
 #include <iostream>
 
 #include "app.h"
 
-#ifdef _WIN32
-#include <windows.h>
-#endif
-
-int main() {
-#ifdef _WIN32
-    // Консоль Windows по умолчанию не в UTF-8, поэтому русский текст выводился бы кракозябрами.
-    SetConsoleCP(CP_UTF8);
-    SetConsoleOutputCP(CP_UTF8);
-#endif
-    if (std::setlocale(LC_ALL, "ru_RU.UTF-8") == nullptr) {
-        std::setlocale(LC_ALL, "");  // локаль не найдена: берём системную
+int main(int argc, char** argv) {
+    if (argc > 1) {
+        return app::runCommand({argv + 1, argv + argc}, std::cout, std::cerr);
     }
     return app::run(std::cin, std::cout);
 }

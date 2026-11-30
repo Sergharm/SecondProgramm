@@ -2,8 +2,9 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <utility>
 
-#include "text_io.h"
+#include "storage.h"
 
 AVLTree::~AVLTree() { destroy(root_); }
 
@@ -131,12 +132,12 @@ void AVLTree::save(const std::string& filename) const {
     for (int k : keys()) {
         lines.push_back(std::to_string(k));
     }
-    textio::saveLines(filename, lines);
+    storage::save(filename, lines, 'V');
 }
 
 void AVLTree::load(const std::string& filename) {
-    clear();
-    for (const auto& line : textio::loadLines(filename)) {
+    AVLTree loaded;
+    for (const auto& line : storage::load(filename, 'V')) {
         std::size_t pos = 0;
         int key = 0;
         try {
@@ -147,6 +148,8 @@ void AVLTree::load(const std::string& filename) {
         if (pos != line.size()) {
             throw std::runtime_error("bad key in AVL file: " + line);
         }
-        insert(key);
+        loaded.insert(key);
     }
+    std::swap(root_, loaded.root_);
+    std::swap(sz_, loaded.sz_);
 }

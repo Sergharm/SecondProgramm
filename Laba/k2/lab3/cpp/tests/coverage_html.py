@@ -1,30 +1,33 @@
 #!/usr/bin/env python3
 """Покрытие тестами для C++ проекта: gcov + собственный HTML-отчёт.
 
-Запуск из папки cpp:  python tests/coverage_html.py
-Результат: coverage/index.html (сводка) и coverage/<файл>.html (построчно).
+Запуск из папки cpp: make coverage
+Результат: build/coverage/index.html и файлы с построчным покрытием.
 Порог 85 % проверяется, при недоборе скрипт завершается с кодом 1.
 """
 import glob
 import html
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-OBJ = os.path.join(ROOT, 'coverage_obj')
-OUT = os.path.join(ROOT, 'coverage')
+OBJ = os.path.join(ROOT, 'build', 'coverage_obj')
+OUT = os.path.join(ROOT, 'build', 'coverage')
 THRESHOLD = 85.0
+CXX = shlex.split(os.environ.get('CXX', 'g++'))
+GCOV = shlex.split(os.environ.get('GCOV', 'gcov'))
 
-# main.cpp — тонкая точка входа, в покрытие не входит (логика в cli.cpp)
+# main.cpp — точка входа, консольная логика проверяется через app.cpp.
 SOURCES = sorted(p for p in glob.glob(os.path.join(ROOT, 'src', '**', '*.cpp'), recursive=True)
                  if os.path.basename(p) != 'main.cpp')
 TESTS = sorted(glob.glob(os.path.join(ROOT, 'tests', 'test_*.cpp')) +
                [os.path.join(ROOT, 'tests', 'bench.cpp'),
                 os.path.join(ROOT, 'tests', 'catch_amalgamated.cpp')])
-FLAGS = ['-std=c++17', '-O0', '--coverage', '-I', os.path.join(ROOT, 'src'),
+FLAGS = ['-std=c++17', '-O0', '-I', os.path.join(ROOT, 'src'),
          '-I', os.path.join(ROOT, 'tests')]
 
 
@@ -43,10 +46,11 @@ def build():
     objs = []
     for src in SOURCES + TESTS:
         obj = os.path.join(OBJ, os.path.splitext(os.path.basename(src))[0] + '.o')
-        run(['g++'] + FLAGS + ['-c', src, '-o', obj])
+        coverage_flags = ['--coverage'] if src in SOURCES else []
+        run(CXX + FLAGS + coverage_flags + ['-c', src, '-o', obj])
         objs.append(obj)
-    exe = os.path.join(OBJ, 'unit_tests' + ('.exe' if os.name == 'nt' else ''))
-    run(['g++', '--coverage', '-o', exe] + objs)
+    exe = os.path.join(OBJ, 'unit_tests')
+    run(CXX + ['--coverage', '-o', exe] + objs)
     return exe
 
 
@@ -55,7 +59,7 @@ def collect():
     result = {}
     for src in SOURCES:
         base = os.path.basename(src)
-        run(['gcov', '-o', OBJ, src], cwd=OBJ)
+        run(GCOV + ['-o', OBJ, src], cwd=OBJ)
         gcov_file = os.path.join(OBJ, base + '.gcov')
         lines = []
         with open(gcov_file, encoding='utf-8', errors='replace') as fh:

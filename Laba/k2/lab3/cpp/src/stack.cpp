@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include <utility>
 
+#include "storage.h"
 #include "text_io.h"
 
 Stack::~Stack() {
@@ -60,18 +61,18 @@ std::string Stack::toString() const {
     return out;
 }
 
-void Stack::save(const std::string& filename) const { textio::saveLines(filename, items()); }
+void Stack::save(const std::string& filename) const { storage::save(filename, items(), 'K'); }
 
 void Stack::load(const std::string& filename) {
-    const auto lines = textio::loadLines(filename);
+    const auto lines = storage::load(filename, 'K');
     if (lines.size() > cap_) {
         throw std::overflow_error("file holds more items than capacity");
     }
-    while (!empty()) {
-        pop();
-    }
-    // Первая строка файла — вершина, поэтому кладём с конца.
+    Stack loaded(cap_);
+    // Первая запись — вершина. Восстанавливаем стек со дна.
     for (auto it = lines.rbegin(); it != lines.rend(); ++it) {
-        push(*it);
+        loaded.push(*it);
     }
+    std::swap(head_, loaded.head_);
+    std::swap(sz_, loaded.sz_);
 }

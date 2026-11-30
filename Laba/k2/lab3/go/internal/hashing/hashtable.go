@@ -1,9 +1,10 @@
-// Package hashing — хеш-таблица с цепочками.
+// Package hashing содержит хеш-таблицы и множество.
 package hashing
 
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"oop-lab3/internal/textio"
@@ -81,6 +82,19 @@ func (h *HashTable) Contains(key string) bool {
 	return err == nil
 }
 
+// Remove удаляет запись по ключу.
+func (h *HashTable) Remove(key string) bool {
+	b := &h.buckets[h.index(key)]
+	for i, e := range *b {
+		if e.key == key {
+			*b = slices.Delete(*b, i, i+1)
+			h.size--
+			return true
+		}
+	}
+	return false
+}
+
 // Size — число записей.
 func (h *HashTable) Size() int { return h.size }
 
@@ -114,23 +128,24 @@ func (h *HashTable) String() string {
 }
 
 // Save записывает записи в файл.
-func (h *HashTable) Save(filename string) error { return textio.SaveLines(filename, h.Items()) }
+func (h *HashTable) Save(filename string) error { return textio.Save(filename, "hash", h.Items()) }
 
 // Load заменяет содержимое таблицы данными из файла.
 func (h *HashTable) Load(filename string) error {
-	lines, err := textio.LoadLines(filename)
+	lines, err := textio.Load(filename, "hash")
 	if err != nil {
 		return fmt.Errorf("load hash table: %w", err)
 	}
-	*h = *New(len(h.buckets))
+	loaded := New(len(h.buckets))
 	for _, line := range lines {
 		k, v, ok := strings.Cut(line, "\t")
 		if !ok {
 			return fmt.Errorf("bad line in hash table file: %q", line)
 		}
-		if err := h.Insert(k, v); err != nil {
+		if err := loaded.Insert(k, v); err != nil {
 			return err
 		}
 	}
+	*h = *loaded
 	return nil
 }

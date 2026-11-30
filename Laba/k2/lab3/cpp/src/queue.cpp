@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include <utility>
 
+#include "storage.h"
 #include "text_io.h"
 
 Queue::~Queue() {
@@ -69,17 +70,18 @@ std::string Queue::toString() const {
     return out;
 }
 
-void Queue::save(const std::string& filename) const { textio::saveLines(filename, items()); }
+void Queue::save(const std::string& filename) const { storage::save(filename, items(), 'Q'); }
 
 void Queue::load(const std::string& filename) {
-    const auto lines = textio::loadLines(filename);
+    const auto lines = storage::load(filename, 'Q');
     if (lines.size() > cap_) {
         throw std::overflow_error("file holds more items than capacity");
     }
-    while (!empty()) {
-        pop();
-    }
+    Queue loaded(cap_);
     for (const auto& line : lines) {
-        push(line);
+        loaded.push(line);
     }
+    std::swap(head_, loaded.head_);
+    std::swap(tail_, loaded.tail_);
+    std::swap(sz_, loaded.sz_);
 }

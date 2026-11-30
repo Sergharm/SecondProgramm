@@ -8,9 +8,12 @@
 
 #include "array.h"
 #include "avl_tree.h"
+#include "complete_binary_tree.h"
 #include "doubly_list.h"
 #include "forward_list.h"
+#include "hash_set.h"
 #include "hash_table.h"
+#include "open_table.h"
 #include "queue.h"
 #include "stack.h"
 
@@ -62,8 +65,6 @@ void loop(std::istream& in, std::ostream& out, const std::string& title,
         }
     }
 }
-
-const std::vector<std::string> kFileOps = {"Сохранить в файл", "Загрузить из файла"};
 
 void runArray(std::istream& in, std::ostream& out) {
     Array a;
@@ -163,6 +164,70 @@ void runAVLTree(std::istream& in, std::ostream& out) {
          });
 }
 
+void runCompleteTree(std::istream& in, std::ostream& out) {
+    using Order = CompleteBinaryTree::Order;
+    CompleteBinaryTree tree;
+    loop(in, out, "CompleteBinaryTree",
+         {"Вставить число", "Проверить наличие", "Обход по уровням", "Сохранить в файл",
+          "Загрузить из файла", "Обход in-order", "Обход pre-order", "Обход post-order"},
+         [&](int choice) {
+             switch (choice) {
+             case 1: tree.insert(std::stoi(ask(in, out, "Число: "))); break;
+             case 2:
+                 out << (tree.contains(std::stoi(ask(in, out, "Число: "))) ? "есть\n" : "нет\n");
+                 break;
+             case 3: out << tree.toString() << '\n'; break;
+             case 4: tree.save(ask(in, out, "Имя файла: ")); break;
+             case 5: tree.load(ask(in, out, "Имя файла: ")); break;
+             case 6: out << tree.toString(Order::In) << '\n'; break;
+             case 7: out << tree.toString(Order::Pre) << '\n'; break;
+             case 8: out << tree.toString(Order::Post) << '\n'; break;
+             }
+         });
+}
+
+void showRecords(std::ostream& out, const std::vector<std::string>& records) {
+    for (const auto& record : records) {
+        out << record << '\n';
+    }
+}
+
+void runHashSet(std::istream& in, std::ostream& out) {
+    HashSet set;
+    loop(in, out, "HashSet",
+         {"Добавить", "Проверить наличие", "Удалить", "Вывести", "Сохранить в файл", "Загрузить из файла"},
+         [&](int choice) {
+             switch (choice) {
+             case 1: set.insert(ask(in, out, "Элемент: ")); break;
+             case 2: out << (set.contains(ask(in, out, "Элемент: ")) ? "есть\n" : "нет\n"); break;
+             case 3: out << (set.remove(ask(in, out, "Элемент: ")) ? "Удалено\n" : "нет\n"); break;
+             case 4: showRecords(out, set.items()); break;
+             case 5: set.save(ask(in, out, "Имя файла: ")); break;
+             case 6: set.load(ask(in, out, "Имя файла: ")); break;
+             }
+         });
+}
+
+void runOpenTable(std::istream& in, std::ostream& out, bool doubleHashing) {
+    OpenTable table(doubleHashing);
+    loop(in, out, doubleHashing ? "OpenTable (двойное хеширование)" : "OpenTable (линейное пробирование)",
+         {"Вставить пару", "Найти значение", "Удалить ключ", "Вывести", "Сохранить в файл", "Загрузить из файла"},
+         [&](int choice) {
+             switch (choice) {
+             case 1: {
+                 const auto key = ask(in, out, "Ключ: ");
+                 table.insert(key, ask(in, out, "Значение: "));
+                 break;
+             }
+             case 2: out << table.get(ask(in, out, "Ключ: ")) << '\n'; break;
+             case 3: out << (table.remove(ask(in, out, "Ключ: ")) ? "Удалено\n" : "нет\n"); break;
+             case 4: showRecords(out, table.items()); break;
+             case 5: table.save(ask(in, out, "Имя файла: ")); break;
+             case 6: table.load(ask(in, out, "Имя файла: ")); break;
+             }
+         });
+}
+
 }  // namespace
 
 int run(std::istream& in, std::ostream& out) {
@@ -175,6 +240,12 @@ int run(std::istream& in, std::ostream& out) {
         {"Работа с Очередью (Queue)", runQueue},
         {"Работа с Хеш-таблицей (HashTable)", runHashTable},
         {"Работа с АВЛ-деревом (AVLTree)", runAVLTree},
+        {"Работа с полным двоичным деревом (CompleteBinaryTree)", runCompleteTree},
+        {"Работа с хеш-множеством (HashSet)", runHashSet},
+        {"Открытая адресация с линейным пробированием",
+         [](std::istream& input, std::ostream& output) { runOpenTable(input, output, false); }},
+        {"Открытая адресация с двойным хешированием",
+         [](std::istream& input, std::ostream& output) { runOpenTable(input, output, true); }},
     };
     out << "=== Лабораторная работа №3. ООП и структуры данных ===\n";
     for (std::size_t i = 0; i < structures.size(); ++i) {

@@ -24,6 +24,15 @@ func readLine(r *bufio.Reader) (string, bool) {
 // askFn выводит приглашение и читает ответ.
 type askFn func(prompt string) string
 
+func askInt(ask askFn) (int, error) {
+	s := ask("Число: ")
+	n, err := strconv.Atoi(strings.TrimSpace(s))
+	if err != nil {
+		return 0, fmt.Errorf("not a number: %q", s)
+	}
+	return n, nil
+}
+
 // submenu печатает пункты и выполняет действия до выбора 0 или конца ввода.
 func submenu(in *bufio.Reader, out io.Writer, title string, items []string,
 	action func(choice int, ask askFn) error) {
@@ -213,23 +222,15 @@ func runAVLTree(in *bufio.Reader, out io.Writer) {
 	t := ds.NewAVLTree()
 	submenu(in, out, "AVLTree", []string{"Вставить число", "Проверить наличие", "Вывести", opFile, opLoad},
 		func(c int, ask askFn) error {
-			readInt := func() (int, error) {
-				s := ask("Число: ")
-				n, err := strconv.Atoi(strings.TrimSpace(s))
-				if err != nil {
-					return 0, fmt.Errorf("not a number: %q", s)
-				}
-				return n, nil
-			}
 			switch c {
 			case 1:
-				n, err := readInt()
+				n, err := askInt(ask)
 				if err != nil {
 					return err
 				}
 				t.Insert(n)
 			case 2:
-				n, err := readInt()
+				n, err := askInt(ask)
 				if err != nil {
 					return err
 				}
@@ -249,6 +250,109 @@ func runAVLTree(in *bufio.Reader, out io.Writer) {
 		})
 }
 
+func runCompleteTree(in *bufio.Reader, out io.Writer) {
+	var tree ds.CompleteBinaryTree
+	printKeys := func(order ds.TreeOrder) {
+		_, _ = fmt.Fprintf(out, "CompleteBinaryTree: %v\n", tree.Keys(order))
+	}
+	submenu(in, out, "CompleteBinaryTree",
+		[]string{"Вставить число", "Проверить наличие", "Обход по уровням", opFile, opLoad,
+			"Обход in-order", "Обход pre-order", "Обход post-order"},
+		func(choice int, ask askFn) error {
+			switch choice {
+			case 1:
+				n, err := askInt(ask)
+				if err != nil {
+					return err
+				}
+				tree.Insert(n)
+			case 2:
+				n, err := askInt(ask)
+				if err != nil {
+					return err
+				}
+				if tree.Contains(n) {
+					_, _ = fmt.Fprintln(out, "есть")
+				} else {
+					_, _ = fmt.Fprintln(out, "нет")
+				}
+			case 3:
+				printKeys(ds.LevelOrder)
+			case 4:
+				return tree.Save(ask(opName))
+			case 5:
+				return tree.Load(ask(opName))
+			case 6:
+				printKeys(ds.InOrder)
+			case 7:
+				printKeys(ds.PreOrder)
+			case 8:
+				printKeys(ds.PostOrder)
+			}
+			return nil
+		})
+}
+
+func reportFound(out io.Writer, found bool, success string) {
+	if found {
+		_, _ = fmt.Fprintln(out, success)
+	} else {
+		_, _ = fmt.Fprintln(out, "нет")
+	}
+}
+
+func runHashSet(in *bufio.Reader, out io.Writer) {
+	set := hashing.NewSet()
+	submenu(in, out, "HashSet", []string{"Добавить", "Проверить наличие", "Удалить", "Вывести", opFile, opLoad},
+		func(choice int, ask askFn) error {
+			switch choice {
+			case 1:
+				return set.Insert(ask("Элемент: "))
+			case 2:
+				reportFound(out, set.Contains(ask("Элемент: ")), "есть")
+			case 3:
+				reportFound(out, set.Remove(ask("Элемент: ")), "Удалено")
+			case 4:
+				_, _ = fmt.Fprintln(out, strings.Join(set.Items(), "\n"))
+			case 5:
+				return set.Save(ask(opName))
+			case 6:
+				return set.Load(ask(opName))
+			}
+			return nil
+		})
+}
+
+func runOpenTable(in *bufio.Reader, out io.Writer, doubleHashing bool) {
+	table := hashing.NewOpen(16, doubleHashing)
+	title := "OpenTable (линейное пробирование)"
+	if doubleHashing {
+		title = "OpenTable (двойное хеширование)"
+	}
+	submenu(in, out, title, []string{"Вставить пару", "Найти значение", "Удалить ключ", "Вывести", opFile, opLoad},
+		func(choice int, ask askFn) error {
+			switch choice {
+			case 1:
+				return table.Insert(ask("Ключ: "), ask("Значение: "))
+			case 2:
+				value, err := table.Get(ask("Ключ: "))
+				if err != nil {
+					return err
+				}
+				_, _ = fmt.Fprintln(out, value)
+			case 3:
+				reportFound(out, table.Remove(ask("Ключ: ")), "Удалено")
+			case 4:
+				_, _ = fmt.Fprintln(out, strings.Join(table.Items(), "\n"))
+			case 5:
+				return table.Save(ask(opName))
+			case 6:
+				return table.Load(ask(opName))
+			}
+			return nil
+		})
+}
+
 // Run запускает главное меню; возвращается при выборе 0 или конце ввода.
 func Run(in io.Reader, out io.Writer) {
 	reader := bufio.NewReader(in)
@@ -263,6 +367,10 @@ func Run(in io.Reader, out io.Writer) {
 		{"Работа с Очередью (Queue)", runQueue},
 		{"Работа с Хеш-таблицей (HashTable)", runHashTable},
 		{"Работа с АВЛ-деревом (AVLTree)", runAVLTree},
+		{"Работа с полным двоичным деревом (CompleteBinaryTree)", runCompleteTree},
+		{"Работа с хеш-множеством (HashSet)", runHashSet},
+		{"Открытая адресация с линейным пробированием", func(in *bufio.Reader, out io.Writer) { runOpenTable(in, out, false) }},
+		{"Открытая адресация с двойным хешированием", func(in *bufio.Reader, out io.Writer) { runOpenTable(in, out, true) }},
 	}
 	_, _ = fmt.Fprintln(out, "=== Лабораторная работа №3. ООП и структуры данных ===")
 	for i, s := range structures {

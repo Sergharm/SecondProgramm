@@ -14,6 +14,7 @@ public:
     void insert(const std::string& key, const std::string& value);  // заменяет значение
     bool contains(const std::string& key) const;
     std::string get(const std::string& key) const;  // std::out_of_range, если ключа нет
+    bool remove(const std::string& key);
     std::size_t size() const { return sz_; }
     std::size_t capacity() const { return buckets_.size(); }
 

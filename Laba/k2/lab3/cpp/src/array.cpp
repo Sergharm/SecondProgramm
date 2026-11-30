@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include <utility>
 
+#include "storage.h"
 #include "text_io.h"
 
 Array::Array(std::size_t cap)
@@ -64,11 +65,14 @@ std::string Array::toString() const {
     return out + "]";
 }
 
-void Array::save(const std::string& filename) const { textio::saveLines(filename, items()); }
+void Array::save(const std::string& filename) const { storage::save(filename, items(), 'A'); }
 
 void Array::load(const std::string& filename) {
-    sz_ = 0;
-    for (const auto& line : textio::loadLines(filename)) {
-        push_back(line);
+    Array loaded(capacity_);
+    for (const auto& line : storage::load(filename, 'A')) {
+        loaded.push_back(line);
     }
+    std::swap(data_, loaded.data_);
+    std::swap(sz_, loaded.sz_);
+    std::swap(capacity_, loaded.capacity_);
 }
