@@ -1,6 +1,7 @@
 package app
 
 import (
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -57,5 +58,20 @@ func TestListsQueueSearch(t *testing.T) {
 func TestEOFStopsMenu(t *testing.T) {
 	if out := session("2\n"); !strings.Contains(out, "Выберите структуру") {
 		t.Fatal("menu not shown")
+	}
+}
+
+func TestCompleteTreeMenu(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "tree.txt")
+	first := "8\n1\n9\n1\n2\n1\n7\n4\n" + path + "\n0\n"
+	second := "8\n5\n" + path + "\n2\n2\n2\n8\n3\n6\n7\n8\n1\nbad\n2\nbad\n0\n0\n"
+	out := session(first + second)
+	for _, want := range []string{
+		"есть\n", "нет\n", "CompleteBinaryTree: [9 2 7]", "CompleteBinaryTree: [2 9 7]",
+		"CompleteBinaryTree: [2 7 9]", "Ошибка: not a number",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q in %s", want, out)
+		}
 	}
 }

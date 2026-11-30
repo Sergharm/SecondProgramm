@@ -18,3 +18,30 @@ func BenchmarkHashInsert(b *testing.B) {
 		}
 	}
 }
+
+func BenchmarkHashSetInsert(b *testing.B) {
+	const n = 10000
+	for i := 0; i < b.N; i++ {
+		set := NewSet()
+		for j := 0; j < n; j++ {
+			_ = set.Insert("k" + strconv.Itoa(j%1000))
+		}
+	}
+}
+
+func BenchmarkOpenTableInsert(b *testing.B) {
+	const n = 10000
+	for _, strategy := range []struct {
+		name   string
+		double bool
+	}{{"linear", false}, {"double", true}} {
+		b.Run(strategy.name, func(b *testing.B) {
+			for i := 0; i < b.N; i++ {
+				table := NewOpen(n, strategy.double)
+				for j := 0; j < n; j++ {
+					_ = table.Insert("k"+strconv.Itoa(j), "v")
+				}
+			}
+		})
+	}
+}

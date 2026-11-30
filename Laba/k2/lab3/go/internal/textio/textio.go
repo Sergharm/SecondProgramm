@@ -46,9 +46,16 @@ func LoadLines(filename string) ([]string, error) {
 	if err != nil {
 		return nil, fmt.Errorf("cannot open for reading: %w", err)
 	}
-	text := strings.TrimSuffix(string(data), "\n")
-	if text == "" {
-		return nil, nil
+	return splitLines(data), nil
+}
+
+func splitLines(data []byte) []string {
+	if len(data) == 0 {
+		return nil
 	}
-	return strings.Split(text, "\n"), nil
+	lines := strings.Split(strings.TrimSuffix(string(data), "\n"), "\n")
+	for i, line := range lines {
+		lines[i] = strings.TrimSuffix(line, "\r")
+	}
+	return lines
 }

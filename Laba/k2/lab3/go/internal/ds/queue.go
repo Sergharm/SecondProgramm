@@ -71,22 +71,23 @@ func (q *Queue) String() string {
 }
 
 // Save записывает очередь от головы к хвосту.
-func (q *Queue) Save(filename string) error { return textio.SaveLines(filename, q.Items()) }
+func (q *Queue) Save(filename string) error { return textio.Save(filename, "queue", q.Items()) }
 
 // Load заменяет содержимое очереди данными из файла.
 func (q *Queue) Load(filename string) error {
-	lines, err := textio.LoadLines(filename)
+	lines, err := textio.Load(filename, "queue")
 	if err != nil {
 		return fmt.Errorf("load queue: %w", err)
 	}
 	if len(lines) > q.capacity {
 		return ErrFull
 	}
-	*q = Queue{capacity: q.capacity}
+	loaded := Queue{capacity: q.capacity}
 	for _, line := range lines {
-		if err := q.Push(line); err != nil {
+		if err := loaded.Push(line); err != nil {
 			return err
 		}
 	}
+	*q = loaded
 	return nil
 }

@@ -1,5 +1,8 @@
 #include "doubly_list.h"
 
+#include <utility>
+
+#include "storage.h"
 #include "text_io.h"
 
 DoublyList::~DoublyList() { clear(); }
@@ -58,11 +61,14 @@ std::string DoublyList::toString() const {
     return out + "nullptr";
 }
 
-void DoublyList::save(const std::string& filename) const { textio::saveLines(filename, items()); }
+void DoublyList::save(const std::string& filename) const { storage::save(filename, items(), 'L'); }
 
 void DoublyList::load(const std::string& filename) {
-    clear();
-    for (const auto& line : textio::loadLines(filename)) {
-        push_back(line);
+    DoublyList loaded;
+    for (const auto& line : storage::load(filename, 'L')) {
+        loaded.push_back(line);
     }
+    std::swap(head_, loaded.head_);
+    std::swap(tail_, loaded.tail_);
+    std::swap(sz_, loaded.sz_);
 }

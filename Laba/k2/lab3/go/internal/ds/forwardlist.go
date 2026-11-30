@@ -108,19 +108,22 @@ func (l *ForwardList) String() string {
 }
 
 // Save записывает список в файл.
-func (l *ForwardList) Save(filename string) error { return textio.SaveLines(filename, l.Items()) }
+func (l *ForwardList) Save(filename string) error {
+	return textio.Save(filename, "forward-list", l.Items())
+}
 
 // Load заменяет содержимое списка данными из файла.
 func (l *ForwardList) Load(filename string) error {
-	lines, err := textio.LoadLines(filename)
+	lines, err := textio.Load(filename, "forward-list")
 	if err != nil {
 		return fmt.Errorf("load list: %w", err)
 	}
-	*l = ForwardList{}
+	loaded := ForwardList{}
 	for _, line := range lines {
-		if err := l.PushBack(line); err != nil {
+		if err := loaded.PushBack(line); err != nil {
 			return err
 		}
 	}
+	*l = loaded
 	return nil
 }

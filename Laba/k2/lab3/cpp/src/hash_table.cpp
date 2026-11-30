@@ -1,7 +1,9 @@
 #include "hash_table.h"
 
 #include <stdexcept>
+#include <utility>
 
+#include "storage.h"
 #include "text_io.h"
 
 namespace {
@@ -49,6 +51,18 @@ bool HashTable::contains(const std::string& key) const {
     return false;
 }
 
+bool HashTable::remove(const std::string& key) {
+    ForwardList& bucket = buckets_[hashFunc(key, buckets_.size())];
+    for (const auto& item : bucket.items()) {
+        if (keyOf(item) == key) {
+            bucket.remove(item);
+            --sz_;
+            return true;
+        }
+    }
+    return false;
+}
+
 std::string HashTable::get(const std::string& key) const {
     for (const auto& item : buckets_[hashFunc(key, buckets_.size())].items()) {
         if (keyOf(item) == key) {
@@ -79,17 +93,16 @@ std::string HashTable::toString() const {
     return out;
 }
 
-void HashTable::save(const std::string& filename) const { textio::saveLines(filename, items()); }
+void HashTable::save(const std::string& filename) const { storage::save(filename, items(), 'H'); }
 
 void HashTable::load(const std::string& filename) {
-    for (auto& bucket : buckets_) {
-        bucket.clear();
-    }
-    sz_ = 0;
-    for (const auto& line : textio::loadLines(filename)) {
+    HashTable loaded(capacity());
+    for (const auto& line : storage::load(filename, 'H')) {
         if (line.find(kSep) == std::string::npos) {
             throw std::runtime_error("bad line in hash table file: " + line);
         }
-        insert(keyOf(line), valueOf(line));
+        loaded.insert(keyOf(line), valueOf(line));
     }
+    buckets_.swap(loaded.buckets_);
+    std::swap(sz_, loaded.sz_);
 }

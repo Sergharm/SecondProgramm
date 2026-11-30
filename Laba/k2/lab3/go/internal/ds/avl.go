@@ -154,22 +154,23 @@ func (t *AVLTree) Save(filename string) error {
 	for i, k := range keys {
 		lines[i] = strconv.Itoa(k)
 	}
-	return textio.SaveLines(filename, lines)
+	return textio.Save(filename, "avl", lines)
 }
 
 // Load очищает дерево и вставляет ключи из файла.
 func (t *AVLTree) Load(filename string) error {
-	lines, err := textio.LoadLines(filename)
+	lines, err := textio.Load(filename, "avl")
 	if err != nil {
 		return fmt.Errorf("load avl: %w", err)
 	}
-	t.Clear()
+	loaded := AVLTree{}
 	for _, line := range lines {
 		k, err := strconv.Atoi(line)
 		if err != nil {
 			return fmt.Errorf("%w: bad key %q", ErrBadContent, line)
 		}
-		t.Insert(k)
+		loaded.Insert(k)
 	}
+	*t = loaded
 	return nil
 }

@@ -20,22 +20,32 @@ std::string tmpPath(const std::string& name) {
 }  // namespace
 
 TEST_CASE("app: сохранение и загрузка во всех структурах", "[app][io]") {
-    const auto f = tmpPath("io.txt");
+    const auto f = tmpPath("io.bin");
     // Номер структуры, добавление, сохранение, загрузка, выход из подменю, выход из меню
     const std::string scripts[] = {
-        "1\nx\n3\n" + f + "\n4\n" + f + "\n0\n0\n",          // Array
+        "1\n1\nx\n3\n" + f + "\n4\n" + f + "\n0\n0\n",       // Array
         "2\n1\nx\n5\n" + f + "\n6\n" + f + "\n0\n0\n",       // ForwardList
         "3\n1\nx\n4\n" + f + "\n5\n" + f + "\n0\n0\n",       // DoublyList
         "4\n1\nx\n4\n" + f + "\n5\n" + f + "\n0\n0\n",       // Stack
         "5\n1\nx\n4\n" + f + "\n5\n" + f + "\n0\n0\n",       // Queue
         "6\n1\nk\nv\n4\n" + f + "\n5\n" + f + "\n0\n0\n",    // HashTable
         "7\n1\n5\n4\n" + f + "\n5\n" + f + "\n0\n0\n",       // AVLTree
+        "8\n1\n5\n4\n" + f + "\n5\n" + f + "\n0\n0\n",       // CompleteBinaryTree
     };
     for (const auto& script : scripts) {
         const auto out = runSession(script);
         REQUIRE(out.find("Ошибка") == std::string::npos);
     }
     std::remove(f.c_str());
+}
+
+TEST_CASE("app: обходы полного двоичного дерева", "[app]") {
+    const auto out = runSession("8\n1\n9\n1\n2\n1\n7\n2\n2\n2\n8\n3\n6\n7\n8\n0\n0\n");
+    REQUIRE(out.find("есть\n") != std::string::npos);
+    REQUIRE(out.find("нет\n") != std::string::npos);
+    REQUIRE(out.find("CompleteBinaryTree: 9 2 7\n") != std::string::npos);
+    REQUIRE(out.find("CompleteBinaryTree: 2 9 7\n") != std::string::npos);
+    REQUIRE(out.find("CompleteBinaryTree: 2 7 9\n") != std::string::npos);
 }
 
 TEST_CASE("app: вывод во всех структурах", "[app][io]") {

@@ -54,37 +54,47 @@
 		<div id="topbar">
 			<div id="nav">
 				<select id="files">
-				
-				<option value="file0">oop-lab3/internal/app/app.go (73.7%)</option>
-				
-				<option value="file1">oop-lab3/internal/ds/array.go (90.0%)</option>
-				
-				<option value="file2">oop-lab3/internal/ds/avl.go (97.5%)</option>
-				
-				<option value="file3">oop-lab3/internal/ds/doublylist.go (95.1%)</option>
-				
-				<option value="file4">oop-lab3/internal/ds/forwardlist.go (90.9%)</option>
-				
-				<option value="file5">oop-lab3/internal/ds/queue.go (89.7%)</option>
-				
-				<option value="file6">oop-lab3/internal/ds/stack.go (87.9%)</option>
-				
-				<option value="file7">oop-lab3/internal/hashing/hashtable.go (96.4%)</option>
-				
-				<option value="file8">oop-lab3/internal/textio/textio.go (90.5%)</option>
-				
+
+				<option value="file0">oop-lab3/internal/app/app.go (80.0%)</option>
+
+				<option value="file1">oop-lab3/internal/app/commands.go (95.2%)</option>
+
+				<option value="file2">oop-lab3/internal/ds/array.go (95.2%)</option>
+
+				<option value="file3">oop-lab3/internal/ds/avl.go (97.5%)</option>
+
+				<option value="file4">oop-lab3/internal/ds/complete_tree.go (100.0%)</option>
+
+				<option value="file5">oop-lab3/internal/ds/doublylist.go (95.2%)</option>
+
+				<option value="file6">oop-lab3/internal/ds/forwardlist.go (91.1%)</option>
+
+				<option value="file7">oop-lab3/internal/ds/queue.go (90.0%)</option>
+
+				<option value="file8">oop-lab3/internal/ds/stack.go (88.2%)</option>
+
+				<option value="file9">oop-lab3/internal/hashing/hash_set.go (89.5%)</option>
+
+				<option value="file10">oop-lab3/internal/hashing/hashtable.go (96.8%)</option>
+
+				<option value="file11">oop-lab3/internal/hashing/open_table.go (96.1%)</option>
+
+				<option value="file12">oop-lab3/internal/textio/json.go (85.7%)</option>
+
+				<option value="file13">oop-lab3/internal/textio/textio.go (91.7%)</option>
+
 				</select>
 			</div>
 			<div id="legend">
 				<span>not tracked</span>
-			
+
 				<span class="cov0">not covered</span>
 				<span class="cov8">covered</span>
-			
+
 			</div>
 		</div>
 		<div id="content">
-		
+
 		<pre class="file" id="file0" style="display: none">// Package app — консольное меню лабораторной работы.
 package app
 
@@ -110,6 +120,15 @@ func readLine(r *bufio.Reader) (string, bool) <span class="cov8" title="1">{
 
 // askFn выводит приглашение и читает ответ.
 type askFn func(prompt string) string
+
+func askInt(ask askFn) (int, error) <span class="cov8" title="1">{
+        s := ask("Число: ")
+        n, err := strconv.Atoi(strings.TrimSpace(s))
+        if err != nil </span><span class="cov8" title="1">{
+                return 0, fmt.Errorf("not a number: %q", s)
+        }</span>
+        <span class="cov8" title="1">return n, nil</span>
+}
 
 // submenu печатает пункты и выполняет действия до выбора 0 или конца ввода.
 func submenu(in *bufio.Reader, out io.Writer, title string, items []string,
@@ -300,23 +319,15 @@ func runAVLTree(in *bufio.Reader, out io.Writer) <span class="cov8" title="1">{
         t := ds.NewAVLTree()
         submenu(in, out, "AVLTree", []string{"Вставить число", "Проверить наличие", "Вывести", opFile, opLoad},
                 func(c int, ask askFn) error </span><span class="cov8" title="1">{
-                        readInt := func() (int, error) </span><span class="cov8" title="1">{
-                                s := ask("Число: ")
-                                n, err := strconv.Atoi(strings.TrimSpace(s))
-                                if err != nil </span><span class="cov8" title="1">{
-                                        return 0, fmt.Errorf("not a number: %q", s)
-                                }</span>
-                                <span class="cov8" title="1">return n, nil</span>
-                        }
-                        <span class="cov8" title="1">switch c </span>{
+                        switch c </span>{
                         case 1:<span class="cov8" title="1">
-                                n, err := readInt()
+                                n, err := askInt(ask)
                                 if err != nil </span><span class="cov8" title="1">{
                                         return err
                                 }</span>
                                 <span class="cov8" title="1">t.Insert(n)</span>
                         case 2:<span class="cov0" title="0">
-                                n, err := readInt()
+                                n, err := askInt(ask)
                                 if err != nil </span><span class="cov0" title="0">{
                                         return err
                                 }</span>
@@ -336,6 +347,109 @@ func runAVLTree(in *bufio.Reader, out io.Writer) <span class="cov8" title="1">{
                 })
 }
 
+func runCompleteTree(in *bufio.Reader, out io.Writer) <span class="cov8" title="1">{
+        var tree ds.CompleteBinaryTree
+        printKeys := func(order ds.TreeOrder) </span><span class="cov8" title="1">{
+                _, _ = fmt.Fprintf(out, "CompleteBinaryTree: %v\n", tree.Keys(order))
+        }</span>
+        <span class="cov8" title="1">submenu(in, out, "CompleteBinaryTree",
+                []string{"Вставить число", "Проверить наличие", "Обход по уровням", opFile, opLoad,
+                        "Обход in-order", "Обход pre-order", "Обход post-order"},
+                func(choice int, ask askFn) error </span><span class="cov8" title="1">{
+                        switch choice </span>{
+                        case 1:<span class="cov8" title="1">
+                                n, err := askInt(ask)
+                                if err != nil </span><span class="cov8" title="1">{
+                                        return err
+                                }</span>
+                                <span class="cov8" title="1">tree.Insert(n)</span>
+                        case 2:<span class="cov8" title="1">
+                                n, err := askInt(ask)
+                                if err != nil </span><span class="cov8" title="1">{
+                                        return err
+                                }</span>
+                                <span class="cov8" title="1">if tree.Contains(n) </span><span class="cov8" title="1">{
+                                        _, _ = fmt.Fprintln(out, "есть")
+                                }</span> else<span class="cov8" title="1"> {
+                                        _, _ = fmt.Fprintln(out, "нет")
+                                }</span>
+                        case 3:<span class="cov8" title="1">
+                                printKeys(ds.LevelOrder)</span>
+                        case 4:<span class="cov8" title="1">
+                                return tree.Save(ask(opName))</span>
+                        case 5:<span class="cov8" title="1">
+                                return tree.Load(ask(opName))</span>
+                        case 6:<span class="cov8" title="1">
+                                printKeys(ds.InOrder)</span>
+                        case 7:<span class="cov8" title="1">
+                                printKeys(ds.PreOrder)</span>
+                        case 8:<span class="cov8" title="1">
+                                printKeys(ds.PostOrder)</span>
+                        }
+                        <span class="cov8" title="1">return nil</span>
+                })
+}
+
+func reportFound(out io.Writer, found bool, success string) <span class="cov8" title="1">{
+        if found </span><span class="cov8" title="1">{
+                _, _ = fmt.Fprintln(out, success)
+        }</span> else<span class="cov0" title="0"> {
+                _, _ = fmt.Fprintln(out, "нет")
+        }</span>
+}
+
+func runHashSet(in *bufio.Reader, out io.Writer) <span class="cov8" title="1">{
+        set := hashing.NewSet()
+        submenu(in, out, "HashSet", []string{"Добавить", "Проверить наличие", "Удалить", "Вывести", opFile, opLoad},
+                func(choice int, ask askFn) error </span><span class="cov8" title="1">{
+                        switch choice </span>{
+                        case 1:<span class="cov8" title="1">
+                                return set.Insert(ask("Элемент: "))</span>
+                        case 2:<span class="cov8" title="1">
+                                reportFound(out, set.Contains(ask("Элемент: ")), "есть")</span>
+                        case 3:<span class="cov8" title="1">
+                                reportFound(out, set.Remove(ask("Элемент: ")), "Удалено")</span>
+                        case 4:<span class="cov8" title="1">
+                                _, _ = fmt.Fprintln(out, strings.Join(set.Items(), "\n"))</span>
+                        case 5:<span class="cov8" title="1">
+                                return set.Save(ask(opName))</span>
+                        case 6:<span class="cov8" title="1">
+                                return set.Load(ask(opName))</span>
+                        }
+                        <span class="cov8" title="1">return nil</span>
+                })
+}
+
+func runOpenTable(in *bufio.Reader, out io.Writer, doubleHashing bool) <span class="cov8" title="1">{
+        table := hashing.NewOpen(16, doubleHashing)
+        title := "OpenTable (линейное пробирование)"
+        if doubleHashing </span><span class="cov8" title="1">{
+                title = "OpenTable (двойное хеширование)"
+        }</span>
+        <span class="cov8" title="1">submenu(in, out, title, []string{"Вставить пару", "Найти значение", "Удалить ключ", "Вывести", opFile, opLoad},
+                func(choice int, ask askFn) error </span><span class="cov8" title="1">{
+                        switch choice </span>{
+                        case 1:<span class="cov8" title="1">
+                                return table.Insert(ask("Ключ: "), ask("Значение: "))</span>
+                        case 2:<span class="cov8" title="1">
+                                value, err := table.Get(ask("Ключ: "))
+                                if err != nil </span><span class="cov0" title="0">{
+                                        return err
+                                }</span>
+                                <span class="cov8" title="1">_, _ = fmt.Fprintln(out, value)</span>
+                        case 3:<span class="cov8" title="1">
+                                reportFound(out, table.Remove(ask("Ключ: ")), "Удалено")</span>
+                        case 4:<span class="cov8" title="1">
+                                _, _ = fmt.Fprintln(out, strings.Join(table.Items(), "\n"))</span>
+                        case 5:<span class="cov8" title="1">
+                                return table.Save(ask(opName))</span>
+                        case 6:<span class="cov8" title="1">
+                                return table.Load(ask(opName))</span>
+                        }
+                        <span class="cov8" title="1">return nil</span>
+                })
+}
+
 // Run запускает главное меню; возвращается при выборе 0 или конце ввода.
 func Run(in io.Reader, out io.Writer) <span class="cov8" title="1">{
         reader := bufio.NewReader(in)
@@ -350,8 +464,12 @@ func Run(in io.Reader, out io.Writer) <span class="cov8" title="1">{
                 {"Работа с Очередью (Queue)", runQueue},
                 {"Работа с Хеш-таблицей (HashTable)", runHashTable},
                 {"Работа с АВЛ-деревом (AVLTree)", runAVLTree},
+                {"Работа с полным двоичным деревом (CompleteBinaryTree)", runCompleteTree},
+                {"Работа с хеш-множеством (HashSet)", runHashSet},
+                {"Открытая адресация с линейным пробированием", func(in *bufio.Reader, out io.Writer) </span><span class="cov8" title="1">{ runOpenTable(in, out, false) }</span>},
+                {"Открытая адресация с двойным хешированием", func(in *bufio.Reader, out io.Writer) <span class="cov8" title="1">{ runOpenTable(in, out, true) }</span>},
         }
-        _, _ = fmt.Fprintln(out, "=== Лабораторная работа №3. ООП и структуры данных ===")
+        <span class="cov8" title="1">_, _ = fmt.Fprintln(out, "=== Лабораторная работа №3. ООП и структуры данных ===")
         for i, s := range structures </span><span class="cov8" title="1">{
                 _, _ = fmt.Fprintf(out, "%d. %s\n", i+1, s.name)
         }</span>
@@ -375,8 +493,133 @@ func Run(in io.Reader, out io.Writer) <span class="cov8" title="1">{
         }
 }
 </pre>
-		
-		<pre class="file" id="file1" style="display: none">package ds
+
+		<pre class="file" id="file1" style="display: none">package app
+
+import (
+        "fmt"
+        "io"
+        "strconv"
+        "strings"
+
+        "oop-lab3/internal/ds"
+        "oop-lab3/internal/hashing"
+        "oop-lab3/internal/textio"
+)
+
+func stringsToRecords(values []string, insert func(string) error, items func() []string) ([]string, error) <span class="cov8" title="1">{
+        for _, value := range values </span><span class="cov8" title="1">{
+                if err := insert(value); err != nil </span><span class="cov8" title="1">{
+                        return nil, err
+                }</span>
+        }
+        <span class="cov8" title="1">return items(), nil</span>
+}
+
+func pairsToRecords(values []string, insert func(string, string) error, items func() []string) ([]string, error) <span class="cov8" title="1">{
+        if len(values)%2 != 0 </span><span class="cov8" title="1">{
+                return nil, fmt.Errorf("expected key/value pairs")
+        }</span>
+        <span class="cov8" title="1">for i := 0; i &lt; len(values); i += 2 </span><span class="cov8" title="1">{
+                if err := insert(values[i], values[i+1]); err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+        }
+        <span class="cov8" title="1">return items(), nil</span>
+}
+
+func numbersToRecords(values []string, insert func(int), keys func() []int) ([]string, error) <span class="cov8" title="1">{
+        for _, value := range values </span><span class="cov8" title="1">{
+                key, err := strconv.Atoi(value)
+                if err != nil </span><span class="cov8" title="1">{
+                        return nil, err
+                }</span>
+                <span class="cov8" title="1">insert(key)</span>
+        }
+        <span class="cov8" title="1">numbers := keys()
+        records := make([]string, len(numbers))
+        for i, key := range numbers </span><span class="cov8" title="1">{
+                records[i] = strconv.Itoa(key)
+        }</span>
+        <span class="cov8" title="1">return records, nil</span>
+}
+
+func makeRecords(kind string, values []string) ([]string, error) <span class="cov8" title="1">{
+        switch kind </span>{
+        case "array":<span class="cov8" title="1">
+                array := ds.NewArray()
+                return stringsToRecords(values, array.PushBack, array.Items)</span>
+        case "forward-list":<span class="cov8" title="1">
+                list := ds.NewForwardList()
+                return stringsToRecords(values, list.PushBack, list.Items)</span>
+        case "doubly-list":<span class="cov8" title="1">
+                list := ds.NewDoublyList()
+                return stringsToRecords(values, list.PushBack, list.Items)</span>
+        case "stack":<span class="cov8" title="1">
+                stack := ds.NewStack(len(values))
+                return stringsToRecords(values, stack.Push, stack.Items)</span>
+        case "queue":<span class="cov8" title="1">
+                queue := ds.NewQueue(len(values))
+                return stringsToRecords(values, queue.Push, queue.Items)</span>
+        case "avl":<span class="cov8" title="1">
+                tree := ds.NewAVLTree()
+                return numbersToRecords(values, tree.Insert, tree.Keys)</span>
+        case "tree":<span class="cov8" title="1">
+                var tree ds.CompleteBinaryTree
+                return numbersToRecords(values, tree.Insert, func() []int </span><span class="cov8" title="1">{ return tree.Keys(ds.LevelOrder) }</span>)
+        case "hash":<span class="cov8" title="1">
+                table := hashing.New(16)
+                return pairsToRecords(values, table.Insert, table.Items)</span>
+        case "set":<span class="cov8" title="1">
+                set := hashing.NewSet()
+                return stringsToRecords(values, set.Insert, set.Items)</span>
+        case "open-linear", "open-double":<span class="cov8" title="1">
+                table := hashing.NewOpen(16, kind == "open-double")
+                return pairsToRecords(values, table.Insert, table.Items)</span>
+        default:<span class="cov8" title="1">
+                return nil, fmt.Errorf("unknown structure type: %s", kind)</span>
+        }
+}
+
+func runCommand(args []string, out io.Writer) error <span class="cov8" title="1">{
+        switch </span>{
+        case len(args) &gt;= 3 &amp;&amp; args[0] == "write":<span class="cov8" title="1">
+                items, err := makeRecords(args[1], args[3:])
+                if err != nil </span><span class="cov8" title="1">{
+                        return err
+                }</span>
+                <span class="cov8" title="1">if err := textio.SaveJSON(args[2], args[1], items); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+                <span class="cov8" title="1">_, err = fmt.Fprintf(out, "Записано элементов: %d\n", len(items))
+                return err</span>
+        case len(args) == 2 &amp;&amp; args[0] == "read":<span class="cov8" title="1">
+                file, err := textio.ReadJSON(args[1])
+                if err != nil </span><span class="cov8" title="1">{
+                        return err
+                }</span>
+                <span class="cov8" title="1">if len(file.Items) == 0 </span><span class="cov0" title="0">{
+                        _, err = fmt.Fprintf(out, "%s:\n", file.Kind)
+                }</span> else<span class="cov8" title="1"> {
+                        _, err = fmt.Fprintf(out, "%s: %s\n", file.Kind, strings.Join(file.Items, " "))
+                }</span>
+                <span class="cov8" title="1">return err</span>
+        default:<span class="cov8" title="1">
+                return fmt.Errorf("usage: write TYPE FILE [ITEM...] | read FILE")</span>
+        }
+}
+
+// RunCommand выполняет команду сериализации и возвращает код завершения.
+func RunCommand(args []string, out, errOut io.Writer) int <span class="cov8" title="1">{
+        if err := runCommand(args, out); err != nil </span><span class="cov8" title="1">{
+                _, _ = fmt.Fprintf(errOut, "Ошибка: %v\n", err)
+                return 1
+        }</span>
+        <span class="cov8" title="1">return 0</span>
+}
+</pre>
+
+		<pre class="file" id="file2" style="display: none">package ds
 
 import (
         "fmt"
@@ -414,31 +657,32 @@ func (a *Array) At(i int) (string, error) <span class="cov8" title="1">{
 func (a *Array) Size() int <span class="cov8" title="1">{ return len(a.data) }</span>
 
 // Items возвращает копию элементов.
-func (a *Array) Items() []string <span class="cov0" title="0">{ return append([]string(nil), a.data...) }</span>
+func (a *Array) Items() []string <span class="cov8" title="1">{ return append([]string(nil), a.data...) }</span>
 
 // String — представление вида [a, b].
 func (a *Array) String() string <span class="cov8" title="1">{ return "[" + strings.Join(a.data, ", ") + "]" }</span>
 
 // Save записывает массив в файл.
-func (a *Array) Save(filename string) error <span class="cov8" title="1">{ return textio.SaveLines(filename, a.data) }</span>
+func (a *Array) Save(filename string) error <span class="cov8" title="1">{ return textio.Save(filename, "array", a.data) }</span>
 
 // Load заменяет содержимое массива данными из файла.
 func (a *Array) Load(filename string) error <span class="cov8" title="1">{
-        lines, err := textio.LoadLines(filename)
+        lines, err := textio.Load(filename, "array")
         if err != nil </span><span class="cov8" title="1">{
                 return fmt.Errorf("load array: %w", err)
         }</span>
-        <span class="cov8" title="1">a.data = nil
+        <span class="cov8" title="1">loaded := Array{}
         for _, line := range lines </span><span class="cov8" title="1">{
-                if err := a.PushBack(line); err != nil </span><span class="cov0" title="0">{
+                if err := loaded.PushBack(line); err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
         }
-        <span class="cov8" title="1">return nil</span>
+        <span class="cov8" title="1">a.data = loaded.data
+        return nil</span>
 }
 </pre>
-		
-		<pre class="file" id="file2" style="display: none">package ds
+
+		<pre class="file" id="file3" style="display: none">package ds
 
 import (
         "fmt"
@@ -594,28 +838,119 @@ func (t *AVLTree) Save(filename string) error <span class="cov8" title="1">{
         for i, k := range keys </span><span class="cov8" title="1">{
                 lines[i] = strconv.Itoa(k)
         }</span>
-        <span class="cov8" title="1">return textio.SaveLines(filename, lines)</span>
+        <span class="cov8" title="1">return textio.Save(filename, "avl", lines)</span>
 }
 
 // Load очищает дерево и вставляет ключи из файла.
 func (t *AVLTree) Load(filename string) error <span class="cov8" title="1">{
-        lines, err := textio.LoadLines(filename)
+        lines, err := textio.Load(filename, "avl")
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("load avl: %w", err)
         }</span>
-        <span class="cov8" title="1">t.Clear()
+        <span class="cov8" title="1">loaded := AVLTree{}
         for _, line := range lines </span><span class="cov8" title="1">{
                 k, err := strconv.Atoi(line)
                 if err != nil </span><span class="cov8" title="1">{
                         return fmt.Errorf("%w: bad key %q", ErrBadContent, line)
                 }</span>
-                <span class="cov8" title="1">t.Insert(k)</span>
+                <span class="cov8" title="1">loaded.Insert(k)</span>
         }
-        <span class="cov8" title="1">return nil</span>
+        <span class="cov8" title="1">*t = loaded
+        return nil</span>
 }
 </pre>
-		
-		<pre class="file" id="file3" style="display: none">package ds
+
+		<pre class="file" id="file4" style="display: none">package ds
+
+import (
+        "fmt"
+        "slices"
+        "strconv"
+
+        "oop-lab3/internal/textio"
+)
+
+// TreeOrder задаёт порядок обхода полного двоичного дерева.
+type TreeOrder int
+
+const (
+        LevelOrder TreeOrder = iota
+        InOrder
+        PreOrder
+        PostOrder
+)
+
+// CompleteBinaryTree хранит ключи по уровням, слева направо.
+// Нулевое значение представляет пустое дерево.
+type CompleteBinaryTree struct {
+        keys []int
+}
+
+// Insert занимает первое свободное место. Повторяющиеся ключи допустимы.
+func (t *CompleteBinaryTree) Insert(key int) <span class="cov8" title="1">{ t.keys = append(t.keys, key) }</span>
+
+// Contains проверяет наличие ключа.
+func (t *CompleteBinaryTree) Contains(key int) bool <span class="cov8" title="1">{ return slices.Contains(t.keys, key) }</span>
+
+// Size возвращает количество узлов.
+func (t *CompleteBinaryTree) Size() int <span class="cov8" title="1">{ return len(t.keys) }</span>
+
+// Keys возвращает копию ключей в заданном порядке.
+func (t *CompleteBinaryTree) Keys(order TreeOrder) []int <span class="cov8" title="1">{
+        if order == LevelOrder </span><span class="cov8" title="1">{
+                return slices.Clone(t.keys)
+        }</span>
+        <span class="cov8" title="1">keys := make([]int, 0, t.Size())
+        t.traverse(0, order, &amp;keys)
+        return keys</span>
+}
+
+func (t *CompleteBinaryTree) traverse(index int, order TreeOrder, keys *[]int) <span class="cov8" title="1">{
+        if index &gt;= t.Size() </span><span class="cov8" title="1">{
+                return
+        }</span>
+        <span class="cov8" title="1">if order == PreOrder </span><span class="cov8" title="1">{
+                *keys = append(*keys, t.keys[index])
+        }</span>
+        <span class="cov8" title="1">t.traverse(2*index+1, order, keys)
+        if order == InOrder </span><span class="cov8" title="1">{
+                *keys = append(*keys, t.keys[index])
+        }</span>
+        <span class="cov8" title="1">t.traverse(2*index+2, order, keys)
+        if order == PostOrder </span><span class="cov8" title="1">{
+                *keys = append(*keys, t.keys[index])
+        }</span>
+}
+
+// Save записывает ключи в порядке обхода по уровням.
+func (t *CompleteBinaryTree) Save(filename string) error <span class="cov8" title="1">{
+        lines := make([]string, t.Size())
+        for i, key := range t.keys </span><span class="cov8" title="1">{
+                lines[i] = strconv.Itoa(key)
+        }</span>
+        <span class="cov8" title="1">return textio.Save(filename, "tree", lines)</span>
+}
+
+// Load восстанавливает ключи и исходную форму дерева.
+func (t *CompleteBinaryTree) Load(filename string) error <span class="cov8" title="1">{
+        lines, err := textio.Load(filename, "tree")
+        if err != nil </span><span class="cov8" title="1">{
+                return fmt.Errorf("load complete binary tree: %w", err)
+        }</span>
+        <span class="cov8" title="1">keys := make([]int, len(lines))
+        for i, line := range lines </span><span class="cov8" title="1">{
+                key, err := strconv.Atoi(line)
+                if err != nil </span><span class="cov8" title="1">{
+                        return fmt.Errorf("%w: bad key %q", ErrBadContent, line)
+                }</span>
+                <span class="cov8" title="1">keys[i] = key</span>
+        }
+        <span class="cov8" title="1">t.keys = keys
+        return nil</span>
+}
+</pre>
+
+		<pre class="file" id="file5" style="display: none">package ds
 
 import (
         "fmt"
@@ -697,25 +1032,28 @@ func (l *DoublyList) String() string <span class="cov8" title="1">{
 }
 
 // Save записывает список в файл.
-func (l *DoublyList) Save(filename string) error <span class="cov8" title="1">{ return textio.SaveLines(filename, l.Items()) }</span>
+func (l *DoublyList) Save(filename string) error <span class="cov8" title="1">{
+        return textio.Save(filename, "doubly-list", l.Items())
+}</span>
 
 // Load заменяет содержимое списка данными из файла.
 func (l *DoublyList) Load(filename string) error <span class="cov8" title="1">{
-        lines, err := textio.LoadLines(filename)
+        lines, err := textio.Load(filename, "doubly-list")
         if err != nil </span><span class="cov8" title="1">{
                 return fmt.Errorf("load list: %w", err)
         }</span>
-        <span class="cov8" title="1">*l = DoublyList{}
+        <span class="cov8" title="1">loaded := DoublyList{}
         for _, line := range lines </span><span class="cov8" title="1">{
-                if err := l.PushBack(line); err != nil </span><span class="cov0" title="0">{
+                if err := loaded.PushBack(line); err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
         }
-        <span class="cov8" title="1">return nil</span>
+        <span class="cov8" title="1">*l = loaded
+        return nil</span>
 }
 </pre>
-		
-		<pre class="file" id="file4" style="display: none">package ds
+
+		<pre class="file" id="file6" style="display: none">package ds
 
 import (
         "fmt"
@@ -825,25 +1163,28 @@ func (l *ForwardList) String() string <span class="cov8" title="1">{
 }
 
 // Save записывает список в файл.
-func (l *ForwardList) Save(filename string) error <span class="cov8" title="1">{ return textio.SaveLines(filename, l.Items()) }</span>
+func (l *ForwardList) Save(filename string) error <span class="cov8" title="1">{
+        return textio.Save(filename, "forward-list", l.Items())
+}</span>
 
 // Load заменяет содержимое списка данными из файла.
 func (l *ForwardList) Load(filename string) error <span class="cov8" title="1">{
-        lines, err := textio.LoadLines(filename)
+        lines, err := textio.Load(filename, "forward-list")
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("load list: %w", err)
         }</span>
-        <span class="cov8" title="1">*l = ForwardList{}
+        <span class="cov8" title="1">loaded := ForwardList{}
         for _, line := range lines </span><span class="cov8" title="1">{
-                if err := l.PushBack(line); err != nil </span><span class="cov0" title="0">{
+                if err := loaded.PushBack(line); err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
         }
-        <span class="cov8" title="1">return nil</span>
+        <span class="cov8" title="1">*l = loaded
+        return nil</span>
 }
 </pre>
-		
-		<pre class="file" id="file5" style="display: none">package ds
+
+		<pre class="file" id="file7" style="display: none">package ds
 
 import (
         "fmt"
@@ -916,28 +1257,29 @@ func (q *Queue) String() string <span class="cov8" title="1">{
 }
 
 // Save записывает очередь от головы к хвосту.
-func (q *Queue) Save(filename string) error <span class="cov8" title="1">{ return textio.SaveLines(filename, q.Items()) }</span>
+func (q *Queue) Save(filename string) error <span class="cov8" title="1">{ return textio.Save(filename, "queue", q.Items()) }</span>
 
 // Load заменяет содержимое очереди данными из файла.
 func (q *Queue) Load(filename string) error <span class="cov8" title="1">{
-        lines, err := textio.LoadLines(filename)
+        lines, err := textio.Load(filename, "queue")
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("load queue: %w", err)
         }</span>
         <span class="cov8" title="1">if len(lines) &gt; q.capacity </span><span class="cov8" title="1">{
                 return ErrFull
         }</span>
-        <span class="cov8" title="1">*q = Queue{capacity: q.capacity}
+        <span class="cov8" title="1">loaded := Queue{capacity: q.capacity}
         for _, line := range lines </span><span class="cov8" title="1">{
-                if err := q.Push(line); err != nil </span><span class="cov0" title="0">{
+                if err := loaded.Push(line); err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
         }
-        <span class="cov8" title="1">return nil</span>
+        <span class="cov8" title="1">*q = loaded
+        return nil</span>
 }
 </pre>
-		
-		<pre class="file" id="file6" style="display: none">package ds
+
+		<pre class="file" id="file8" style="display: none">package ds
 
 import (
         "fmt"
@@ -1001,33 +1343,92 @@ func (s *Stack) String() string <span class="cov8" title="1">{
 }
 
 // Save записывает стек от вершины ко дну.
-func (s *Stack) Save(filename string) error <span class="cov8" title="1">{ return textio.SaveLines(filename, s.Items()) }</span>
+func (s *Stack) Save(filename string) error <span class="cov8" title="1">{ return textio.Save(filename, "stack", s.Items()) }</span>
 
 // Load читает файл; первая строка — вершина.
 func (s *Stack) Load(filename string) error <span class="cov8" title="1">{
-        lines, err := textio.LoadLines(filename)
+        lines, err := textio.Load(filename, "stack")
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("load stack: %w", err)
         }</span>
         <span class="cov8" title="1">if len(lines) &gt; s.capacity </span><span class="cov8" title="1">{
                 return ErrFull
         }</span>
-        <span class="cov8" title="1">s.head, s.size = nil, 0
+        <span class="cov8" title="1">loaded := Stack{capacity: s.capacity}
         for i := len(lines) - 1; i &gt;= 0; i-- </span><span class="cov8" title="1">{
-                if err := s.Push(lines[i]); err != nil </span><span class="cov0" title="0">{
+                if err := loaded.Push(lines[i]); err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
         }
-        <span class="cov8" title="1">return nil</span>
+        <span class="cov8" title="1">*s = loaded
+        return nil</span>
 }
 </pre>
-		
-		<pre class="file" id="file7" style="display: none">// Package hashing — хеш-таблица с цепочками.
+
+		<pre class="file" id="file9" style="display: none">package hashing
+
+import (
+        "strings"
+
+        "oop-lab3/internal/textio"
+)
+
+// HashSet хранит уникальные строки в таблице с цепочками.
+type HashSet struct {
+        table *HashTable
+}
+
+// NewSet возвращает пустое хеш-множество.
+func NewSet() *HashSet <span class="cov8" title="1">{ return &amp;HashSet{table: New(16)} }</span>
+
+// Insert добавляет элемент. Повторная вставка сохраняет прежний размер.
+func (s *HashSet) Insert(value string) error <span class="cov8" title="1">{ return s.table.Insert(value, "") }</span>
+
+// Contains проверяет наличие элемента.
+func (s *HashSet) Contains(value string) bool <span class="cov8" title="1">{ return s.table.Contains(value) }</span>
+
+// Remove удаляет элемент и сообщает, был ли он в множестве.
+func (s *HashSet) Remove(value string) bool <span class="cov8" title="1">{ return s.table.Remove(value) }</span>
+
+// Size — число уникальных элементов.
+func (s *HashSet) Size() int <span class="cov8" title="1">{ return s.table.Size() }</span>
+
+// Items возвращает копию элементов без учёта порядка вставки.
+func (s *HashSet) Items() []string <span class="cov8" title="1">{
+        items := s.table.Items()
+        for i, item := range items </span><span class="cov8" title="1">{
+                items[i] = strings.TrimSuffix(item, "\t")
+        }</span>
+        <span class="cov8" title="1">return items</span>
+}
+
+// Save записывает элементы множества.
+func (s *HashSet) Save(filename string) error <span class="cov8" title="1">{ return textio.Save(filename, "set", s.Items()) }</span>
+
+// Load заменяет содержимое множества данными из файла.
+func (s *HashSet) Load(filename string) error <span class="cov8" title="1">{
+        items, err := textio.Load(filename, "set")
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov8" title="1">loaded := NewSet()
+        for _, item := range items </span><span class="cov8" title="1">{
+                if err := loaded.Insert(item); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+        }
+        <span class="cov8" title="1">*s = *loaded
+        return nil</span>
+}
+</pre>
+
+		<pre class="file" id="file10" style="display: none">// Package hashing содержит хеш-таблицы и множество.
 package hashing
 
 import (
         "errors"
         "fmt"
+        "slices"
         "strings"
 
         "oop-lab3/internal/textio"
@@ -1105,6 +1506,19 @@ func (h *HashTable) Contains(key string) bool <span class="cov8" title="1">{
         return err == nil
 }</span>
 
+// Remove удаляет запись по ключу.
+func (h *HashTable) Remove(key string) bool <span class="cov8" title="1">{
+        b := &amp;h.buckets[h.index(key)]
+        for i, e := range *b </span><span class="cov8" title="1">{
+                if e.key == key </span><span class="cov8" title="1">{
+                        *b = slices.Delete(*b, i, i+1)
+                        h.size--
+                        return true
+                }</span>
+        }
+        <span class="cov8" title="1">return false</span>
+}
+
 // Size — число записей.
 func (h *HashTable) Size() int <span class="cov8" title="1">{ return h.size }</span>
 
@@ -1138,29 +1552,305 @@ func (h *HashTable) String() string <span class="cov8" title="1">{
 }
 
 // Save записывает записи в файл.
-func (h *HashTable) Save(filename string) error <span class="cov8" title="1">{ return textio.SaveLines(filename, h.Items()) }</span>
+func (h *HashTable) Save(filename string) error <span class="cov8" title="1">{ return textio.Save(filename, "hash", h.Items()) }</span>
 
 // Load заменяет содержимое таблицы данными из файла.
 func (h *HashTable) Load(filename string) error <span class="cov8" title="1">{
-        lines, err := textio.LoadLines(filename)
+        lines, err := textio.Load(filename, "hash")
         if err != nil </span><span class="cov8" title="1">{
                 return fmt.Errorf("load hash table: %w", err)
         }</span>
-        <span class="cov8" title="1">*h = *New(len(h.buckets))
+        <span class="cov8" title="1">loaded := New(len(h.buckets))
         for _, line := range lines </span><span class="cov8" title="1">{
                 k, v, ok := strings.Cut(line, "\t")
                 if !ok </span><span class="cov8" title="1">{
                         return fmt.Errorf("bad line in hash table file: %q", line)
                 }</span>
-                <span class="cov8" title="1">if err := h.Insert(k, v); err != nil </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if err := loaded.Insert(k, v); err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
         }
-        <span class="cov8" title="1">return nil</span>
+        <span class="cov8" title="1">*h = *loaded
+        return nil</span>
 }
 </pre>
-		
-		<pre class="file" id="file8" style="display: none">// Package textio — текстовая сериализация: один элемент на строку.
+
+		<pre class="file" id="file11" style="display: none">package hashing
+
+import (
+        "fmt"
+        "math"
+        "strings"
+
+        "oop-lab3/internal/textio"
+)
+
+type slotState uint8
+
+const (
+        empty slotState = iota
+        occupied
+        deleted
+)
+
+type slot struct {
+        entry
+        state slotState
+}
+
+// OpenTable хранит пары ключ-значение с открытой адресацией.
+type OpenTable struct {
+        slots         []slot
+        size          int
+        doubleHashing bool
+}
+
+// NewOpen округляет ёмкость вверх до степени двойки.
+func NewOpen(capacity int, doubleHashing bool) *OpenTable <span class="cov8" title="1">{
+        rounded := 2
+        for rounded &lt; capacity </span><span class="cov8" title="1">{
+                if rounded &gt; math.MaxInt/2 </span><span class="cov0" title="0">{
+                        panic("hash table capacity is too large")</span>
+                }
+                <span class="cov8" title="1">rounded *= 2</span>
+        }
+        <span class="cov8" title="1">return &amp;OpenTable{slots: make([]slot, rounded), doubleHashing: doubleHashing}</span>
+}
+
+func (t *OpenTable) find(key string) (int, bool) <span class="cov8" title="1">{
+        mask := t.Capacity() - 1
+        position := HashFunc(key, t.Capacity())
+        step := 1
+        if t.doubleHashing </span><span class="cov8" title="1">{
+                var hash uint64 = 7
+                for i := 0; i &lt; len(key); i++ </span><span class="cov8" title="1">{
+                        hash = hash*131 + uint64(key[i])
+                }</span>
+                <span class="cov8" title="1">step = int((hash&lt;&lt;1 | 1) &amp; uint64(mask))</span>
+        }
+        <span class="cov8" title="1">firstDeleted := -1
+        for range t.slots </span><span class="cov8" title="1">{
+                s := t.slots[position]
+                switch </span>{
+                case s.state == empty:<span class="cov8" title="1">
+                        if firstDeleted &gt;= 0 </span><span class="cov8" title="1">{
+                                return firstDeleted, false
+                        }</span>
+                        <span class="cov8" title="1">return position, false</span>
+                case s.state == occupied &amp;&amp; s.key == key:<span class="cov8" title="1">
+                        return position, true</span>
+                case s.state == deleted &amp;&amp; firstDeleted &lt; 0:<span class="cov8" title="1">
+                        firstDeleted = position</span>
+                }
+                <span class="cov8" title="1">position = (position + step) &amp; mask</span>
+        }
+        <span class="cov0" title="0">return firstDeleted, false</span>
+}
+
+func (t *OpenTable) grow() <span class="cov8" title="1">{
+        next := NewOpen(t.Capacity()*2, t.doubleHashing)
+        for _, s := range t.slots </span><span class="cov8" title="1">{
+                if s.state == occupied </span><span class="cov8" title="1">{
+                        position, _ := next.find(s.key)
+                        next.slots[position] = s
+                }</span>
+        }
+        <span class="cov8" title="1">t.slots = next.slots</span>
+}
+
+// Insert добавляет запись или обновляет значение существующего ключа.
+func (t *OpenTable) Insert(key, value string) error <span class="cov8" title="1">{
+        if key == "" || strings.ContainsAny(key, "\t\r\n") </span><span class="cov8" title="1">{
+                return ErrBadKey
+        }</span>
+        <span class="cov8" title="1">if err := textio.ValidateValue(value); err != nil </span><span class="cov8" title="1">{
+                return err
+        }</span>
+        <span class="cov8" title="1">position, found := t.find(key)
+        if found </span><span class="cov8" title="1">{
+                t.slots[position].value = value
+                return nil
+        }</span>
+        <span class="cov8" title="1">if t.size &gt;= t.Capacity()-t.Capacity()/4 </span><span class="cov8" title="1">{
+                t.grow()
+                position, _ = t.find(key)
+        }</span>
+        <span class="cov8" title="1">t.slots[position] = slot{entry{key, value}, occupied}
+        t.size++
+        return nil</span>
+}
+
+// Get возвращает значение по ключу.
+func (t *OpenTable) Get(key string) (string, error) <span class="cov8" title="1">{
+        position, found := t.find(key)
+        if !found </span><span class="cov8" title="1">{
+                return "", fmt.Errorf("%w: %s", ErrNotFound, key)
+        }</span>
+        <span class="cov8" title="1">return t.slots[position].value, nil</span>
+}
+
+// Remove удаляет ключ, сохраняя цепочку проб.
+func (t *OpenTable) Remove(key string) bool <span class="cov8" title="1">{
+        position, found := t.find(key)
+        if found </span><span class="cov8" title="1">{
+                t.slots[position] = slot{state: deleted}
+                t.size--
+        }</span>
+        <span class="cov8" title="1">return found</span>
+}
+
+// Size — число записей.
+func (t *OpenTable) Size() int <span class="cov8" title="1">{ return t.size }</span>
+
+// Capacity — число ячеек.
+func (t *OpenTable) Capacity() int <span class="cov8" title="1">{ return len(t.slots) }</span>
+
+// Items возвращает живые записи в формате ключ&lt;TAB&gt;значение.
+func (t *OpenTable) Items() []string <span class="cov8" title="1">{
+        items := make([]string, 0, t.size)
+        for _, s := range t.slots </span><span class="cov8" title="1">{
+                if s.state == occupied </span><span class="cov8" title="1">{
+                        items = append(items, s.key+"\t"+s.value)
+                }</span>
+        }
+        <span class="cov8" title="1">return items</span>
+}
+
+func (t *OpenTable) kind() string <span class="cov8" title="1">{
+        if t.doubleHashing </span><span class="cov8" title="1">{
+                return "open-double"
+        }</span>
+        <span class="cov8" title="1">return "open-linear"</span>
+}
+
+// Save записывает текущие пары.
+func (t *OpenTable) Save(filename string) error <span class="cov8" title="1">{ return textio.Save(filename, t.kind(), t.Items()) }</span>
+
+// Load заменяет содержимое после проверки всех записей.
+func (t *OpenTable) Load(filename string) error <span class="cov8" title="1">{
+        lines, err := textio.Load(filename, t.kind())
+        if err != nil </span><span class="cov8" title="1">{
+                return err
+        }</span>
+        <span class="cov8" title="1">loaded := NewOpen(t.Capacity(), t.doubleHashing)
+        for _, line := range lines </span><span class="cov8" title="1">{
+                key, value, ok := strings.Cut(line, "\t")
+                if !ok </span><span class="cov8" title="1">{
+                        return fmt.Errorf("invalid open hash table record: %q", line)
+                }</span>
+                <span class="cov8" title="1">if err := loaded.Insert(key, value); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+        }
+        <span class="cov8" title="1">*t = *loaded
+        return nil</span>
+}
+</pre>
+
+		<pre class="file" id="file12" style="display: none">package textio
+
+import (
+        "bytes"
+        "encoding/json"
+        "errors"
+        "fmt"
+        "os"
+        "path/filepath"
+        "unicode/utf8"
+)
+
+// File представляет тип и записи, которые сохраняются в JSON.
+type File struct {
+        Kind  string   `json:"kind"`
+        Items []string `json:"items"`
+}
+
+var errBadDocument = errors.New("invalid Lab 3 JSON document")
+
+func validKind(kind string) bool <span class="cov8" title="1">{
+        switch kind </span>{
+        case "array", "forward-list", "doubly-list", "stack", "queue", "hash", "avl", "tree", "set",
+                "open-linear", "open-double":<span class="cov8" title="1">
+                return true</span>
+        default:<span class="cov0" title="0">
+                return false</span>
+        }
+}
+
+// Save пишет JSON, а расширение .txt выбирает прежний построчный формат.
+func Save(filename, kind string, items []string) error <span class="cov8" title="1">{
+        if filepath.Ext(filename) == ".txt" </span><span class="cov8" title="1">{
+                return SaveLines(filename, items)
+        }</span>
+        <span class="cov8" title="1">return SaveJSON(filename, kind, items)</span>
+}
+
+// SaveJSON пишет файл с типом структуры.
+func SaveJSON(filename, kind string, items []string) error <span class="cov8" title="1">{
+        if !validKind(kind) </span><span class="cov0" title="0">{
+                return errBadDocument
+        }</span>
+        <span class="cov8" title="1">for _, item := range items </span><span class="cov8" title="1">{
+                if !utf8.ValidString(item) </span><span class="cov8" title="1">{
+                        return errors.New("JSON requires UTF-8 records")
+                }</span>
+        }
+        <span class="cov8" title="1">if items == nil </span><span class="cov0" title="0">{
+                items = []string{}
+        }</span>
+        <span class="cov8" title="1">data, err := json.MarshalIndent(File{Kind: kind, Items: items}, "", "  ")
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov8" title="1">return os.WriteFile(filename, append(data, '\n'), 0o666)</span>
+}
+
+func parseJSON(data []byte) (File, error) <span class="cov8" title="1">{
+        var file File
+        if err := json.Unmarshal(data, &amp;file); err != nil </span><span class="cov8" title="1">{
+                return File{}, fmt.Errorf("%w: %v", errBadDocument, err)
+        }</span>
+        <span class="cov8" title="1">if !validKind(file.Kind) || file.Items == nil </span><span class="cov0" title="0">{
+                return File{}, errBadDocument
+        }</span>
+        <span class="cov8" title="1">return file, nil</span>
+}
+
+// ReadJSON читает JSON с обязательными полями kind и items.
+func ReadJSON(filename string) (File, error) <span class="cov8" title="1">{
+        data, err := os.ReadFile(filename)
+        if err != nil </span><span class="cov8" title="1">{
+                return File{}, err
+        }</span>
+        <span class="cov8" title="1">return parseJSON(data)</span>
+}
+
+// Load читает JSON нужного типа или прежний построчный файл.
+func Load(filename, kind string) ([]string, error) <span class="cov8" title="1">{
+        data, err := os.ReadFile(filename)
+        if err != nil </span><span class="cov8" title="1">{
+                return nil, fmt.Errorf("cannot open for reading: %w", err)
+        }</span>
+        <span class="cov8" title="1">trimmed := bytes.TrimSpace(data)
+        if bytes.HasPrefix(trimmed, []byte("{")) </span><span class="cov8" title="1">{
+                file, err := parseJSON(data)
+                if err != nil </span><span class="cov8" title="1">{
+                        hasKind := bytes.HasPrefix(bytes.TrimSpace(trimmed[1:]), []byte(`"kind"`))
+                        if filepath.Ext(filename) == ".json" || hasKind </span><span class="cov8" title="1">{
+                                return nil, err
+                        }</span>
+                        <span class="cov0" title="0">return splitLines(data), nil</span>
+                }
+                <span class="cov8" title="1">if file.Kind != kind </span><span class="cov8" title="1">{
+                        return nil, errors.New("file contains another data structure")
+                }</span>
+                <span class="cov8" title="1">return file.Items, nil</span>
+        }
+        <span class="cov8" title="1">return splitLines(data), nil</span>
+}
+</pre>
+
+		<pre class="file" id="file13" style="display: none">// Package textio — текстовая сериализация: один элемент на строку.
 package textio
 
 import (
@@ -1208,14 +1898,21 @@ func LoadLines(filename string) ([]string, error) <span class="cov8" title="1">{
         if err != nil </span><span class="cov8" title="1">{
                 return nil, fmt.Errorf("cannot open for reading: %w", err)
         }</span>
-        <span class="cov8" title="1">text := strings.TrimSuffix(string(data), "\n")
-        if text == "" </span><span class="cov8" title="1">{
-                return nil, nil
+        <span class="cov8" title="1">return splitLines(data), nil</span>
+}
+
+func splitLines(data []byte) []string <span class="cov8" title="1">{
+        if len(data) == 0 </span><span class="cov8" title="1">{
+                return nil
         }</span>
-        <span class="cov8" title="1">return strings.Split(text, "\n"), nil</span>
+        <span class="cov8" title="1">lines := strings.Split(strings.TrimSuffix(string(data), "\n"), "\n")
+        for i, line := range lines </span><span class="cov8" title="1">{
+                lines[i] = strings.TrimSuffix(line, "\r")
+        }</span>
+        <span class="cov8" title="1">return lines</span>
 }
 </pre>
-		
+
 		</div>
 	</body>
 	<script>

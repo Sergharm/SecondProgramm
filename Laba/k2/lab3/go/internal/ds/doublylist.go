@@ -80,19 +80,22 @@ func (l *DoublyList) String() string {
 }
 
 // Save записывает список в файл.
-func (l *DoublyList) Save(filename string) error { return textio.SaveLines(filename, l.Items()) }
+func (l *DoublyList) Save(filename string) error {
+	return textio.Save(filename, "doubly-list", l.Items())
+}
 
 // Load заменяет содержимое списка данными из файла.
 func (l *DoublyList) Load(filename string) error {
-	lines, err := textio.LoadLines(filename)
+	lines, err := textio.Load(filename, "doubly-list")
 	if err != nil {
 		return fmt.Errorf("load list: %w", err)
 	}
-	*l = DoublyList{}
+	loaded := DoublyList{}
 	for _, line := range lines {
-		if err := l.PushBack(line); err != nil {
+		if err := loaded.PushBack(line); err != nil {
 			return err
 		}
 	}
+	*l = loaded
 	return nil
 }

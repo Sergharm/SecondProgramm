@@ -2,6 +2,7 @@
 
 #include <utility>
 
+#include "storage.h"
 #include "text_io.h"
 
 ForwardList::ForwardList() : head_(nullptr), tail_(nullptr), sz_(0) {}
@@ -104,11 +105,14 @@ std::string ForwardList::toString() const {
     return out + "nullptr";
 }
 
-void ForwardList::save(const std::string& filename) const { textio::saveLines(filename, items()); }
+void ForwardList::save(const std::string& filename) const { storage::save(filename, items(), 'F'); }
 
 void ForwardList::load(const std::string& filename) {
-    clear();
-    for (const auto& line : textio::loadLines(filename)) {
-        push_back(line);
+    ForwardList loaded;
+    for (const auto& line : storage::load(filename, 'F')) {
+        loaded.push_back(line);
     }
+    std::swap(head_, loaded.head_);
+    std::swap(tail_, loaded.tail_);
+    std::swap(sz_, loaded.sz_);
 }
