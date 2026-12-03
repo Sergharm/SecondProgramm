@@ -92,13 +92,13 @@ func runCommand(args []string, out io.Writer) error {
 		if err != nil {
 			return err
 		}
-		if err := textio.SaveJSON(args[2], args[1], items); err != nil {
+		if err := textio.SaveTyped(args[2], args[1], items); err != nil {
 			return err
 		}
 		_, err = fmt.Fprintf(out, "Записано элементов: %d\n", len(items))
 		return err
 	case len(args) == 2 && args[0] == "read":
-		file, err := textio.ReadJSON(args[1])
+		file, err := textio.ReadTyped(args[1])
 		if err != nil {
 			return err
 		}

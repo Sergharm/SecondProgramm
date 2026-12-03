@@ -51,13 +51,16 @@
 ./go/build/oop write stack stack.json a b
 ./go/build/oop read stack.json
 
+./go/build/oop write hash table.bin apple 120 banana 90
+./cpp/build/app read table.bin
+
 ./go/build/oop write open-double table.json key "value with a space"
 ./go/build/oop read table.json
 ```
 
 Поддерживаемые типы — `array`, `forward-list`, `doubly-list`, `stack`, `queue`, `hash`, `avl`, `tree`, `set`, `open-linear`, `open-double`. Для таблиц передавайте чередующиеся ключи и значения, для деревьев — целые числа. Стек записывается от вершины к дну. Полное дерево записывается по уровням, слева направо.
 
-C++ записывает бинарные файлы, Go — текстовые файлы JSON. В интерактивном меню расширение `.txt` выбирает прежний построчный формат, а загрузка старого файла выполняется в подменю соответствующей структуры.
+C++ записывает бинарные файлы. Go использует общий с C++ бинарный формат `LR3B` для файлов `.bin` и JSON по умолчанию. В интерактивном меню расширение `.txt` выбирает прежний построчный формат. Такой файл можно загрузить в подменю соответствующей структуры.
 
 ## Отчёты
 

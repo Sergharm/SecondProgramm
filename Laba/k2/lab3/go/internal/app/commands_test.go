@@ -43,6 +43,22 @@ func TestCommands(t *testing.T) {
 	}
 }
 
+func TestBinaryHashCommandsAndMenu(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "table.bin")
+	var out, errOut strings.Builder
+	if RunCommand([]string{"write", "hash", path, "apple", "120"}, &out, &errOut) != 0 ||
+		RunCommand([]string{"read", path}, &out, &errOut) != 0 {
+		t.Fatal(errOut.String())
+	}
+	if !strings.Contains(out.String(), "hash: apple\t120\n") {
+		t.Fatal(out.String())
+	}
+	menu := session("6\n5\n" + path + "\n2\napple\n0\n0\n")
+	if !strings.Contains(menu, "Ключ: 120") || strings.Contains(menu, "Ошибка") {
+		t.Fatal(menu)
+	}
+}
+
 func TestHashMenus(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "data.json")
 	input := "9\n1\nx\n2\nx\n4\n5\n" + path + "\n3\nx\n6\n" + path + "\n0\n" +
