@@ -14,7 +14,6 @@ const (
 	binaryLengthSize = 4                            // Длина записи (uint32).
 )
 
-// Коды типов совпадают с кодами в C++ версии лабораторной работы.
 var binaryKindIDs = map[string]byte{
 	"array": 'A', "forward-list": 'F', "doubly-list": 'L', "stack": 'K', "queue": 'Q',
 	"hash": 'H', "avl": 'V', "tree": 'T', "set": 'S', "open-linear": 'O', "open-double": 'P',
